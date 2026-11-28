@@ -159,6 +159,10 @@
                                         var(--yellow-2, #ffb703) 100%);
     border-color: var(--yellow, #ffc61a);
   }
+  /* v208: аэропорт сүрөттөрү */
+  img.em.wide { width: 64px; height: 26px; }
+  img.em.air { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; margin: 0 0 6px;
+               object-fit: cover; border-radius: 10px; filter: none; }
 </style>
 
 {# v206: эмодзилердин ордуна Такси ТАП!'тагыдай 3D сүрөттөр #}
@@ -222,23 +226,23 @@
       {# v149 #}
       <button type="button" class="go mode" data-mode="air"
               style="background:#f5f5f5;color:#111">
-        <img class="em" src="/static/p_ti_plane.webp?v=1" alt="">{{ t('Аэропорт', 'Аэропорт') }}</button>
+        <img class="em wide" src="/static/p_plane3d.webp?v=1" alt="">{{ t('Аэропорт', 'Аэропорт') }}</button>
     </div>
 
     {# v149: аэропорт тандалганда гана көрүнөт #}
     <div id="airRow" style="display:none">
       <div class="fld rolerow">
         <button type="button" class="go airb on" data-air="manas" data-dir="to">
-          <img class="em" src="/static/p_ti_up.webp?v=1" alt="">{{ t('Аэропорт «Манаска» барам', 'В аэропорт «Манас»') }}</button>
+          <img class="em air" src="/static/p_air_up.webp?v=1" alt="">{{ t('Аэропорт «Манаска» барам', 'В аэропорт «Манас»') }}</button>
         <button type="button" class="go airb" data-air="manas" data-dir="from"
                 style="background:#f5f5f5;color:#111">
-          <img class="em" src="/static/p_ti_down.webp?v=1" alt="">{{ t('Аэропорт «Манастан» кайтам', 'Из аэропорта «Манас»') }}</button>
+          <img class="em air" src="/static/p_air_down.webp?v=1" alt="">{{ t('Аэропорт «Манастан» кайтам', 'Из аэропорта «Манас»') }}</button>
         <button type="button" class="go airb" data-air="osh" data-dir="to"
                 style="background:#f5f5f5;color:#111">
-          <img class="em" src="/static/p_ti_up.webp?v=1" alt="">{{ t('Аэропорт «Ошко» барам', 'В аэропорт «Ош»') }}</button>
+          <img class="em air" src="/static/p_air_up.webp?v=1" alt="">{{ t('Аэропорт «Ошко» барам', 'В аэропорт «Ош»') }}</button>
         <button type="button" class="go airb" data-air="osh" data-dir="from"
                 style="background:#f5f5f5;color:#111">
-          <img class="em" src="/static/p_ti_down.webp?v=1" alt="">{{ t('Аэропорт «Оштон» кайтам', 'Из аэропорта «Ош»') }}</button>
+          <img class="em air" src="/static/p_air_down.webp?v=1" alt="">{{ t('Аэропорт «Оштон» кайтам', 'Из аэропорта «Ош»') }}</button>
       </div>
       <div class="air-note" id="airNote"></div>
     </div>

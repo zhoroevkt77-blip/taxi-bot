@@ -98,6 +98,10 @@
   #wRole .ti { width: 28px; height: 28px; }
   #airGrid .airp .ti { width: 30px; height: 30px; display: block; margin: 0 auto 4px; }
   #airGrid .airp img.ti { width: 44px; height: 44px; }   /* v206 */
+  /* v208: аэропорттордо чоң сүрөт (барам — учуп баратат, кайтам — конуп жатат) */
+  #airGrid .airp img.ti.air { width: 100%; height: auto; aspect-ratio: 5 / 2;
+                              object-fit: cover; border-radius: 12px; margin: 0 0 8px;
+                              filter: none; }
   #wRole button.on {
     background: linear-gradient(135deg, var(--yellow, #ffc61a) 0%,
                                         var(--yellow-2, #ffb703) 100%);
@@ -161,22 +165,22 @@
         {{ t('Бишкектен кайтам', 'Из Бишкека') }}</button>
       <button type="button" class="airp"
               data-air="Манас аэропорту" data-dir="to">
-        <img class="ti" aria-hidden="true" src="/static/p_ti_up.webp?v=1" alt="">
+        <img class="ti air" aria-hidden="true" src="/static/p_air_up.webp?v=1" alt="">
         {{ t('Манас аэропортуна барам',
                 'В аэропорт «Манас»') }}</button>
       <button type="button" class="airp"
               data-air="Манас аэропорту" data-dir="from">
-        <img class="ti" aria-hidden="true" src="/static/p_ti_down.webp?v=1" alt="">
+        <img class="ti air" aria-hidden="true" src="/static/p_air_down.webp?v=1" alt="">
         {{ t('Манас аэропортунан кайтам',
                 'Из аэропорта «Манас»') }}</button>
       <button type="button" class="airp"
               data-air="Ош аэропорту" data-dir="to">
-        <img class="ti" aria-hidden="true" src="/static/p_ti_up.webp?v=1" alt="">
+        <img class="ti air" aria-hidden="true" src="/static/p_air_up.webp?v=1" alt="">
         {{ t('Ош аэропортуна барам',
                 'В аэропорт «Ош»') }}</button>
       <button type="button" class="airp"
               data-air="Ош аэропорту" data-dir="from">
-        <img class="ti" aria-hidden="true" src="/static/p_ti_down.webp?v=1" alt="">
+        <img class="ti air" aria-hidden="true" src="/static/p_air_down.webp?v=1" alt="">
         {{ t('Ош аэропортунан кайтам',
                 'Из аэропорта «Ош»') }}</button>
     </div>

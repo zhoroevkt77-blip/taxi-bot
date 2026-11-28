@@ -39,6 +39,7 @@
   }
   .cat .ico.ti3 .ti { width: 46px; height: 46px; }
   .cat .ico.ti3 img.ti { width: 58px; height: 58px; }   /* v206 */
+  .cat .ico.ti3 img.ti.wide { width: 110px; height: 58px; }   /* v208: учак */
 </style>
 <div class="rolesw">
   <a class="{{ 'on' if role != 'passenger' else '' }}" href="{{ link(role='') }}">
@@ -93,7 +94,7 @@
 
   {# v149: ✈️ аэропорт багыттары #}
   <a class="cat {{ 'on' if cat == 'air' else '' }}" href="{{ link(cat='air') }}">
-    <div class="ico ti3"><img class="ti" aria-hidden="true" src="/static/p_ti_plane.webp?v=1" alt=""></div>
+    <div class="ico ti3"><img class="ti wide" aria-hidden="true" src="/static/p_plane3d.webp?v=1" alt=""></div>
     <div class="nm">{{ t('Аэропорт', 'Аэропорт') }}
       <span class="n num">{{ cat_counts.air }}</span></div>
   </a>
