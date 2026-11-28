@@ -11,6 +11,9 @@
   .acc summary.hx { gap: 13px; padding: 12px 16px 12px 12px; }
   .acc summary.hx svg { width: 46px; height: 46px; flex: 0 0 auto;
                        filter: drop-shadow(0 2.5px 2px rgba(0,0,0,.28)); }
+  /* v205: 3D сүрөт-иконкалар */
+  .acc summary.hx img.hxi { width: 48px; height: 48px; flex: 0 0 auto; object-fit: contain;
+                            filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
   .acc summary.hx .hx-t { font-size: 16.5px; font-weight: 900; letter-spacing: -.3px; }
   .acc summary.hx .hx-e { width: 46px; text-align: center; font-size: 24px; flex: 0 0 auto; }
 </style>
@@ -80,6 +83,14 @@
   '🛠': 'tools', '🛠️': 'tools', '📜': 'scroll', '🔒': 'lock'
 } %}
 
+{# v205: бөлүм → Такси ТАП!'тагы сүрөт #}
+{% set HXP = {
+  'book': 'ic_id', 'plus': 'ci_edit', 'note': 'n_help', 'gift': 'c_gift',
+  'search': 'c_addr', 'plane': 'h_taxi', 'card': 'c_card', 'map': 'c_map',
+  'phone': 'c_help', 'shield': 'c_shield', 'light': 'ic_check',
+  'tools': 'c_info', 'scroll': 'ic_briefcase', 'lock': 'c_set'
+} %}
+
 <div class="page-head">
   <h1>{{ t('Жардам', 'Помощь') }}</h1>
   <p class="lead">
@@ -94,7 +105,7 @@
   <details class="acc">
     <summary class="hx">
       {% if _k %}
-        <svg aria-hidden="true"><use href="#hx-{{ _k }}"/></svg>
+        <img class="hxi" src="/static/p_{{ HXP[_k] }}.webp?v=1" alt="" width="48" height="48">
         <span class="hx-t">{{ _p[1] }}</span>
       {% elif _p|length > 1 %}
         <span class="hx-e">{{ _p[0] }}</span><span class="hx-t">{{ _p[1] }}</span>

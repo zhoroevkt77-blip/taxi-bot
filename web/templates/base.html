@@ -800,6 +800,10 @@
     transition: transform .16s;
   }
   .tab .i svg { width: 22px; height: 22px; display: block; }
+  /* v205: ылдыйкы менюда 3D сүрөттөр */
+  .tab .i img.ni { width: 30px; height: 30px; display: block; object-fit: contain;
+                   opacity: .78; transition: transform .16s, opacity .16s; }
+  .tab.on .i img.ni { opacity: 1; transform: scale(1.1); }
   /* Telegram каналы — өз фирмалык көгү менен */
   .tab .i svg.tg-mark { color: var(--tg); }
   .tab.on { color: var(--black); font-weight: 800; }
@@ -954,26 +958,12 @@
 <nav class="tabbar">
 
   <a class="tab {{ 'on' if request.path == '/' else '' }}" href="/?lang={{ lang }}">
-    <span class="i">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 10.5L12 3l9 7.5"/>
-        <path d="M5 9.6V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.6"/>
-        <path d="M9.5 21v-6h5v6"/>
-      </svg>
-    </span>{{ t('Башкы бет', 'Главная') }}
+    <span class="i"><img class="ni" src="/static/p_n_home.webp?v=1" alt="" width="30" height="30"></span>{{ t('Башкы бет', 'Главная') }}
   </a>
 
 
   <a class="tab {{ 'on' if request.path == '/alerts' else '' }}" href="/alerts?lang={{ lang }}">
-    <span class="i">
-      {# Коңгуроо — Кабарлар #}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 8.5a6 6 0 1 0-12 0c0 6-2.2 7.5-2.2 7.5h16.4S18 14.5 18 8.5z"/>
-        <path d="M13.7 19.5a2 2 0 0 1-3.4 0"/>
-      </svg>
-    </span>{{ t('Кабарлар', 'Уведомления') }}
+    <span class="i"><img class="ni" src="/static/p_h_map.webp?v=1" alt="" width="30" height="30"></span>{{ t('Кабарлар', 'Уведомления') }}
   </a>
 
   <a class="tab add {{ 'on' if request.path == '/post' else '' }}" href="/post?lang={{ lang }}">
@@ -987,25 +977,11 @@
 
 
   <a class="tab {{ 'on' if request.path == '/help' else '' }}" href="/help?lang={{ lang }}">
-    <span class="i">
-      {# Суроо белгиси — Жардам #}
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="9"/>
-        <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.4-2.7 4"/>
-        <path d="M12 17.3h.01"/>
-      </svg>
-    </span>{{ t('Жардам', 'Помощь') }}
+    <span class="i"><img class="ni" src="/static/p_n_help.webp?v=1" alt="" width="30" height="30"></span>{{ t('Жардам', 'Помощь') }}
   </a>
 
   <a class="tab {{ 'on' if request.path == '/me' else '' }}" href="/me?lang={{ lang }}">
-    <span class="i">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="8" r="3.6"/>
-        <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>
-      </svg>
-    </span>{{ t('Кабинет', 'Кабинет') }}
+    <span class="i"><img class="ni" src="/static/p_n_cab.webp?v=1" alt="" width="30" height="30"></span>{{ t('Кабинет', 'Кабинет') }}
   </a>
 
 <!--NAV4-->
