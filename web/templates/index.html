@@ -38,6 +38,7 @@
     width: 46px; height: 46px; overflow: visible;
   }
   .cat .ico.ti3 .ti { width: 46px; height: 46px; }
+  .cat .ico.ti3 img.ti { width: 58px; height: 58px; }   /* v206 */
 </style>
 <div class="rolesw">
   <a class="{{ 'on' if role != 'passenger' else '' }}" href="{{ link(role='') }}">
@@ -73,26 +74,26 @@
   </a>
 
   <a class="cat {{ 'on' if cat == 'to' else '' }}" href="{{ link(cat='to') }}">
-    <div class="ico ti3"><svg class="ti" aria-hidden="true"><use href="#ti-in"/></svg></div>
+    <div class="ico ti3"><img class="ti" aria-hidden="true" src="/static/p_ti_in.webp?v=1" alt=""></div>
     <div class="nm">{{ t('Бишкекке бараткандар', 'Едут в Бишкек') }}
       <span class="n num">{{ cat_counts.to }}</span></div>
   </a>
 
   <a class="cat {{ 'on' if cat == 'from' else '' }}" href="{{ link(cat='from') }}">
-    <div class="ico ti3"><svg class="ti" aria-hidden="true"><use href="#ti-out"/></svg></div>
+    <div class="ico ti3"><img class="ti" aria-hidden="true" src="/static/p_ti_out.webp?v=1" alt=""></div>
     <div class="nm">{{ t('Бишкектен кайткандар', 'Едут из Бишкека') }}
       <span class="n num">{{ cat_counts.from }}</span></div>
   </a>
 
   <a class="cat {{ 'on' if cat == 'local' else '' }}" href="{{ link(cat='local') }}">
-    <div class="ico ti3"><svg class="ti" aria-hidden="true"><use href="#ti-map"/></svg></div>
+    <div class="ico ti3"><img class="ti" aria-hidden="true" src="/static/p_ti_map.webp?v=1" alt=""></div>
     <div class="nm">{{ t('Район/шаар аралык', 'Между районами') }}
       <span class="n num">{{ cat_counts.local }}</span></div>
   </a>
 
   {# v149: ✈️ аэропорт багыттары #}
   <a class="cat {{ 'on' if cat == 'air' else '' }}" href="{{ link(cat='air') }}">
-    <div class="ico ti3"><svg class="ti" aria-hidden="true"><use href="#ti-plane"/></svg></div>
+    <div class="ico ti3"><img class="ti" aria-hidden="true" src="/static/p_ti_plane.webp?v=1" alt=""></div>
     <div class="nm">{{ t('Аэропорт', 'Аэропорт') }}
       <span class="n num">{{ cat_counts.air }}</span></div>
   </a>
@@ -143,7 +144,7 @@
    data-want="{{ 'passenger' if role == 'passenger' else 'driver' }}"
    href="/alerts?lang={{ lang }}{% if role == 'passenger' %}&amp;as=driver{% endif %}">
   <span class="wl-ico" style="background:none;width:46px;height:46px">
-    <svg class="ti" style="width:44px;height:44px" aria-hidden="true"><use href="#ti-bell"/></svg>
+    <img class="ti" style="width:44px;height:44px" aria-hidden="true" src="/static/p_ti_bell.webp?v=1" alt="">
   </span>
   <span class="wl-t">
     {% if role == 'passenger' %}

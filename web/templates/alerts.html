@@ -97,6 +97,7 @@
   #wRole button { display: flex; align-items: center; justify-content: center; gap: 8px; }
   #wRole .ti { width: 28px; height: 28px; }
   #airGrid .airp .ti { width: 30px; height: 30px; display: block; margin: 0 auto 4px; }
+  #airGrid .airp img.ti { width: 44px; height: 44px; }   /* v206 */
   #wRole button.on {
     background: linear-gradient(135deg, var(--yellow, #ffc61a) 0%,
                                         var(--yellow-2, #ffb703) 100%);
@@ -111,7 +112,7 @@
 </style>
 
 <div class="page-head">
-  <h1><svg class="ti" style="width:36px;height:36px;vertical-align:-5px" aria-hidden="true"><use href="#ti-bell"/></svg>
+  <h1><img class="ti" style="width:36px;height:36px;vertical-align:-5px" aria-hidden="true" src="/static/p_ti_bell.webp?v=1" alt="">
     {{ t('Кабарлар', 'Уведомления') }}</h1>
   <p class="lead">
     {{ t('Керектүү багытты жазып коюңуз — ошол багытта жаңы жарыя чыкканда, телефонуңузга заматта кабар келет. Сайт жабык турса да иштейт.',
@@ -152,30 +153,30 @@
     <div id="airGrid">
       <button type="button" class="airp"
               data-air="Бишкек шаары" data-dir="to">
-        <svg class="ti" aria-hidden="true"><use href="#ti-city"/></svg>
+        <img class="ti" aria-hidden="true" src="/static/p_ti_in.webp?v=1" alt="">
         {{ t('Бишкекке барам', 'В Бишкек') }}</button>
       <button type="button" class="airp"
               data-air="Бишкек шаары" data-dir="from">
-        <svg class="ti" aria-hidden="true"><use href="#ti-city"/></svg>
+        <img class="ti" aria-hidden="true" src="/static/p_ti_out.webp?v=1" alt="">
         {{ t('Бишкектен кайтам', 'Из Бишкека') }}</button>
       <button type="button" class="airp"
               data-air="Манас аэропорту" data-dir="to">
-        <svg class="ti" aria-hidden="true"><use href="#ti-up"/></svg>
+        <img class="ti" aria-hidden="true" src="/static/p_ti_up.webp?v=1" alt="">
         {{ t('Манас аэропортуна барам',
                 'В аэропорт «Манас»') }}</button>
       <button type="button" class="airp"
               data-air="Манас аэропорту" data-dir="from">
-        <svg class="ti" aria-hidden="true"><use href="#ti-down"/></svg>
+        <img class="ti" aria-hidden="true" src="/static/p_ti_down.webp?v=1" alt="">
         {{ t('Манас аэропортунан кайтам',
                 'Из аэропорта «Манас»') }}</button>
       <button type="button" class="airp"
               data-air="Ош аэропорту" data-dir="to">
-        <svg class="ti" aria-hidden="true"><use href="#ti-up"/></svg>
+        <img class="ti" aria-hidden="true" src="/static/p_ti_up.webp?v=1" alt="">
         {{ t('Ош аэропортуна барам',
                 'В аэропорт «Ош»') }}</button>
       <button type="button" class="airp"
               data-air="Ош аэропорту" data-dir="from">
-        <svg class="ti" aria-hidden="true"><use href="#ti-down"/></svg>
+        <img class="ti" aria-hidden="true" src="/static/p_ti_down.webp?v=1" alt="">
         {{ t('Ош аэропортунан кайтам',
                 'Из аэропорта «Ош»') }}</button>
     </div>
@@ -220,7 +221,7 @@
     </div>
 
     <button class="go" type="button" id="wAdd">
-      <svg class="ti" aria-hidden="true"><use href="#ti-bell"/></svg>
+      <img class="ti" aria-hidden="true" src="/static/p_ti_bell.webp?v=1" alt="">
       {{ t('Ушул багытка кабар алам', 'Получать по этому направлению') }}
     </button>
     <div class="watch-note" id="wNote"></div>
