@@ -40,6 +40,13 @@
   .cat .ico.ti3 .ti { width: 46px; height: 46px; }
   .cat .ico.ti3 img.ti { width: 58px; height: 58px; }   /* v206 */
   .cat .ico.ti3 img.ti.wide { width: 110px; height: 58px; }   /* v208: учак */
+  /* v210: аэропорт баскычтары — сүрөт үстүндө, жазуу астында */
+  .chips.air-chips .chip.pic { flex-direction: column; gap: 6px; padding: 8px 8px 11px;
+                               border-radius: 20px; font-size: 13px; }
+  .chips.air-chips .chip.pic .air-img { width: 100%; height: auto; aspect-ratio: 5 / 2;
+                                        object-fit: cover; border-radius: 13px; display: block; }
+  .chips.air-chips .chip.pic.zero .air-img { opacity: .9; }
+  .chips.air-chips .chip.pic .lbl { display: block; }
 </style>
 <div class="rolesw">
   <a class="{{ 'on' if role != 'passenger' else '' }}" href="{{ link(role='') }}">
@@ -278,9 +285,9 @@
 {# v149: аэропорт бөлүмү — кайсы аймак кайсы аэропортко #}
 {% if cat == 'air' %}
 <div class="info-card" style="margin:0 0 12px;white-space:normal;font-size:13.5px">
-  <b>✈️ {{ t('Манас аэропорту', 'Аэропорт Манас') }}</b> —
+  <b><img class="em wide" src="/static/p_plane3d.webp?v=1" alt="">{{ t('Манас аэропорту', 'Аэропорт Манас') }}</b> —
   {{ t('Бишкек, Чүй облусу', 'Бишкек, Чуйская область') }}<br>
-  <b>✈️ {{ t('Ош аэропорту', 'Аэропорт Ош') }}</b> —
+  <b><img class="em wide" src="/static/p_plane3d.webp?v=1" alt="">{{ t('Ош аэропорту', 'Аэропорт Ош') }}</b> —
   {{ t('Ош шаары, Ош, Баткен, Жалал-Абад облустары',
        'город Ош, Ошская, Баткенская, Джалал-Абадская области') }}
 </div>
@@ -292,8 +299,12 @@
   <a class="chip all {{ 'on' if not air else '' }}"
      href="{{ link(air='') }}">{{ t('Баары', 'Все') }}</a>
   {% for key, label, n in air_chips %}
-    <a class="chip {{ 'on' if air == key else '' }} {{ 'zero' if n == 0 else '' }}"
-       href="{{ link(air=key) }}">{{ label }}<span class="n num">{{ n }}</span></a>
+    {# v210: ар бир баскычта чоң сүрөт; эмодзи жазуудан алынат #}
+    <a class="chip pic {{ 'on' if air == key else '' }} {{ 'zero' if n == 0 else '' }}"
+       href="{{ link(air=key) }}">
+      <img class="air-img" src="/static/p_air_{{ 'up' if key.endswith('_to') else 'down' }}.webp?v=1" alt="">
+      <span class="lbl">{{ label.split(' ', 1)[1] if label[:1] in ('✈', '🛬') and ' ' in label else label }}</span>
+      <span class="n num">{{ n }}</span></a>
   {% endfor %}
 </div>
 {% endif %}
