@@ -367,7 +367,7 @@
   .chip.on.zero .n { color: #7a5a00; }
 
   /* ---- Мазмун ---- */
-  main { max-width: 640px; margin: 0 auto; padding: 2px 16px 108px; }
+  main { max-width: 640px; margin: 0 auto; padding: 2px 16px 124px; }
 
   /* ---- Багыт карточкасы ---- */
   .route {
@@ -784,15 +784,15 @@
     border-top: 1px solid var(--line);
     box-shadow: 0 -3px 18px rgba(20,20,30,.05);
     display: flex; align-items: flex-end;
-    padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
+    padding: 6px 4px calc(7px + env(safe-area-inset-bottom));
     max-width: 640px; margin: 0 auto; z-index: 20;
   }
   .tab {
     flex: 1 1 0; min-width: 0;
     display: flex; flex-direction: column;
     align-items: center; gap: 4px;
-    color: var(--grey); font-size: 9.5px; font-weight: 700;
-    padding: 3px 1px; letter-spacing: -.2px; text-align: center;
+    color: var(--grey); font-size: 11px; font-weight: 700;
+    padding: 2px 1px; letter-spacing: -.2px; text-align: center;
     transition: color .16s;
   }
   .tab .i {
@@ -801,7 +801,8 @@
   }
   .tab .i svg { width: 22px; height: 22px; display: block; }
   /* v205: ылдыйкы менюда 3D сүрөттөр */
-  .tab .i img.ni { width: 30px; height: 30px; display: block; object-fit: contain;
+  /* v209: иконкалар чоңураак */
+  .tab .i img.ni { width: 42px; height: 42px; display: block; object-fit: contain;
                    opacity: .78; transition: transform .16s, opacity .16s; }
   .tab.on .i img.ni { opacity: 1; transform: scale(1.1); }
   /* Telegram каналы — өз фирмалык көгү менен */
@@ -813,8 +814,8 @@
   .tab.add { color: var(--black); font-weight: 800; }
   .tab.add .i {
     background: linear-gradient(135deg, var(--yellow) 0%, var(--yellow-2) 100%);
-    width: 50px; height: 50px; border-radius: 50%;
-    margin-top: -18px; color: var(--black);
+    width: 56px; height: 56px; border-radius: 50%;
+    margin-top: -20px; color: var(--black);
     box-shadow: 0 5px 16px rgba(255,183,3,.5);
   }
   .tab.add .i svg { width: 25px; height: 25px; stroke-width: 2.6; }
