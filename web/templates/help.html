@@ -12,6 +12,8 @@
   .acc summary.hx svg { width: 46px; height: 46px; flex: 0 0 auto;
                        filter: drop-shadow(0 2.5px 2px rgba(0,0,0,.28)); }
   /* v205: 3D сүрөт-иконкалар */
+  /* v212: учактын сүрөтү жазы — кеңирээк орун */
+  .acc summary.hx img.hxi[src*="plane3d"] { width: 62px !important; margin: 0 -7px; }
   .acc summary.hx img.hxi { width: 48px; height: 48px; flex: 0 0 auto; object-fit: contain;
                             filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
   .acc summary.hx .hx-t { font-size: 16.5px; font-weight: 900; letter-spacing: -.3px; }
@@ -86,7 +88,7 @@
 {# v205: бөлүм → Такси ТАП!'тагы сүрөт #}
 {% set HXP = {
   'book': 'ic_id', 'plus': 'ci_edit', 'note': 'n_help', 'gift': 'c_gift',
-  'search': 'c_addr', 'plane': 'h_taxi', 'card': 'c_card', 'map': 'c_map',
+  'search': 'c_addr', 'plane': 'plane3d', 'card': 'c_card', 'map': 'c_map',
   'phone': 'c_help', 'shield': 'c_shield', 'light': 'ic_check',
   'tools': 'c_info', 'scroll': 'ic_briefcase', 'lock': 'c_set'
 } %}
