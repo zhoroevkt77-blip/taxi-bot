@@ -51,6 +51,16 @@
                                         object-fit: cover; border-radius: 13px; display: block; }
   .chips.air-chips .chip.pic.zero .air-img { opacity: .9; }
   .chips.air-chips .chip.pic .lbl { display: block; }
+  /* v213: башкы беттеги иконкалар чоңураак */
+  .rolesw a { gap: 9px; padding: 11px 8px; }
+  .rolesw .rimg.car { width: 66px; height: 40px; }
+  .rolesw .rimg.bag { width: 44px; height: 44px; }
+  .cat .ico.photo { width: 66px; height: 66px; border-radius: 17px; }
+  .cat .ico.ti3:not(.ph), .cat.on .ico.ti3:not(.ph) { width: 78px; height: 78px; }
+  .cat .ico.ti3:not(.ph) img.ti { width: 78px; height: 78px; }
+  .cat .ico.ti3 img.ti.wide { width: 150px; height: 78px; }
+  .watch-link .wl-ico { width: 60px !important; height: 60px !important; }
+  .watch-link .wl-ico img.ti { width: 60px !important; height: 60px !important; }
 </style>
 <div class="rolesw">
   <a class="{{ 'on' if role != 'passenger' else '' }}" href="{{ link(role='') }}">
