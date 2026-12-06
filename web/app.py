@@ -1070,6 +1070,7 @@ def map_data():
         items.append({
             "id": c["id"], "from": _v(p.get("from_city")), "to": _v(p.get("to_city")),
             "cat": _category_of(p), "lat": a[0], "lon": a[1],
+            "air": _air_key(p),            # v217: manas_to, osh_from ...
             "tlat": b[0] if b else None, "tlon": b[1] if b else None,
             "name": c["name"], "car": c["car"], "seats": c["seats"],
             "people": c["people"], "bag": c["bag"], "price": c["price"],

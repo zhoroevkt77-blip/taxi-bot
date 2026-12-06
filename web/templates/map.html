@@ -27,6 +27,16 @@
                      font-weight: 800; font-size: 13.5px; padding: 9px 14px; border-radius: 999px;
                      box-shadow: var(--shadow); cursor: pointer; min-height: 40px; }
   .mp-chips button.on { background: linear-gradient(135deg, #ffd84a, #ffc61a); }
+  /* v217: сандар жана аэропорттордун ички тандоосу */
+  .mp-chips .c, .mp-air .c { font-weight: 900; opacity: .55; margin-left: 2px; }
+  .mp-chips button.on .c, .mp-air button.on .c { opacity: .85; }
+  .mp-air { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 6px; }
+  .mp-air button { border: 2px solid transparent; background: var(--card, #fff); color: var(--ink, #16161a);
+                   font: inherit; font-weight: 800; font-size: 13px; line-height: 1.25; padding: 7px 7px 9px;
+                   border-radius: 16px; box-shadow: var(--shadow); cursor: pointer; text-align: center; }
+  .mp-air button img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+                       border-radius: 11px; margin-bottom: 6px; }
+  .mp-air button.on { border-color: #ffc61a; background: #fff8e1; }
   .mp-mk { width: 34px; height: 34px; border-radius: 50%; background: #ffc61a; border: 2.5px solid #16161a;
            color: #16161a; font-weight: 900; font-size: 14px; display: flex; align-items: center;
            justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
@@ -75,12 +85,19 @@
 
 <div id="mpMap" aria-label="{{ t('Карта', 'Карта') }}"></div>
 
+{# v217: Башкы беттегидей толук аталыштар; сандар JS менен #}
 <div class="mp-chips" id="mpChips">
-  <button type="button" data-f="all" class="on">{{ t('Баары', 'Все') }}</button>
-  <button type="button" data-f="to">{{ t('Бишкекке', 'В Бишкек') }}</button>
-  <button type="button" data-f="from">{{ t('Бишкектен', 'Из Бишкека') }}</button>
-  <button type="button" data-f="air">{{ t('Аэропорт', 'Аэропорт') }}</button>
-  <button type="button" data-f="local">{{ t('Аралык', 'Межгород') }}</button>
+  <button type="button" data-f="all" class="on">{{ t('Баары', 'Все') }} <span class="c"></span></button>
+  <button type="button" data-f="to">{{ t('Бишкекке бараткандар', 'В Бишкек') }} <span class="c"></span></button>
+  <button type="button" data-f="from">{{ t('Бишкектен кайткандар', 'Из Бишкека') }} <span class="c"></span></button>
+  <button type="button" data-f="local">{{ t('Район/шаар аралык', 'Между районами/городами') }} <span class="c"></span></button>
+  <button type="button" data-f="air">✈️ {{ t('Аэропорттор', 'Аэропорты') }} <span class="c"></span></button>
+</div>
+<div class="mp-air" id="mpAir" hidden>
+  <button type="button" data-a="manas_to"><img src="/static/p_ph_manas.webp?v=1" alt="">{{ t('Манас аэропортко бараткандар', 'В аэропорт «Манас»') }} <span class="c"></span></button>
+  <button type="button" data-a="manas_from"><img src="/static/p_ph_manas.webp?v=1" alt="">{{ t('Манас аэропорттон кайткандар', 'Из аэропорта «Манас»') }} <span class="c"></span></button>
+  <button type="button" data-a="osh_to"><img src="/static/p_ph_osh.webp?v=1" alt="">{{ t('Ош аэропортко бараткандар', 'В аэропорт «Ош»') }} <span class="c"></span></button>
+  <button type="button" data-a="osh_from"><img src="/static/p_ph_osh.webp?v=1" alt="">{{ t('Ош аэропорттон кайткандар', 'Из аэропорта «Ош»') }} <span class="c"></span></button>
 </div>
 
 <div class="mp-lh"><h2 id="mpTitle"></h2><small id="mpCount"></small></div>
@@ -146,7 +163,23 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function pass(x) { return F === 'all' || x.cat === F; }
+  var A = '';     // v217: аэропорттун ички багыты (manas_to ...)
+  function pass(x) {
+    if (F === 'all') return true;
+    if (x.cat !== F) return false;
+    return F !== 'air' || !A || x.air === A;
+  }
+  function counts() {
+    document.querySelectorAll('#mpChips button').forEach(function (b) {
+      var f = b.dataset.f;
+      b.querySelector('.c').textContent =
+        DATA.filter(function (x) { return f === 'all' || x.cat === f; }).length;
+    });
+    document.querySelectorAll('#mpAir button').forEach(function (b) {
+      b.querySelector('.c').textContent =
+        DATA.filter(function (x) { return x.air === b.dataset.a; }).length;
+    });
+  }
   function key(x) { return x.lat.toFixed(3) + ',' + x.lon.toFixed(3); }
 
   function groups() {
@@ -244,7 +277,7 @@
     L1.innerHTML = items.slice(0, 60).map(card).join('');
   }
 
-  function render() { drawMap(); drawRoute(); drawList(); }
+  function render() { counts(); drawMap(); drawRoute(); drawList(); }
 
   document.getElementById('mpList').addEventListener('click', function (e) {
     var c = e.target.closest('.mp-card'); if (!c) return;
@@ -270,7 +303,18 @@
   document.querySelectorAll('#mpChips button').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('#mpChips button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      F = b.dataset.f; SEL = null; PICK = null; render();
+      F = b.dataset.f; A = ''; SEL = null; PICK = null;
+      document.getElementById('mpAir').hidden = F !== 'air';
+      document.querySelectorAll('#mpAir button').forEach(function (x) { x.classList.remove('on'); });
+      render();
+    });
+  });
+  document.querySelectorAll('#mpAir button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      A = A === b.dataset.a ? '' : b.dataset.a;      // кайра басса — баары
+      document.querySelectorAll('#mpAir button').forEach(function (x) {
+        x.classList.toggle('on', x.dataset.a === A); });
+      SEL = null; PICK = null; render();
     });
   });
   document.querySelectorAll('#mpRole button').forEach(function (b) {
