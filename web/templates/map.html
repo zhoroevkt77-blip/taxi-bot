@@ -69,10 +69,12 @@
   .mp-route i { font-style: normal; color: #e0a800; margin: 0 4px; }
   .mp-r3 { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: #6b6b75; }
   .mp-r3 b { color: var(--ink, #16161a); }
-  .mp-btns { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 12px; }
-  .mp-btns button, .mp-btns a { border: 0; border-radius: 14px; padding: 11px 10px; font: inherit;
-                                font-weight: 800; font-size: 14px; cursor: pointer; text-align: center;
-                                text-decoration: none; min-height: 44px; }
+  /* v223: үч баскыч бир катарда, кичине */
+  .mp-btns { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; margin-top: 10px; }
+  .mp-btns button, .mp-btns a { border: 0; border-radius: 11px; padding: 6px 5px; font: inherit;
+                                font-weight: 800; font-size: 12.5px; line-height: 1.15; cursor: pointer;
+                                text-align: center; text-decoration: none; min-height: 38px;
+                                display: flex; align-items: center; justify-content: center; }
   .mp-call { background: #16161a; color: #ffc61a; }
   .mp-wa { background: #25d366; color: #fff; }
   .mp-more { background: #f0f0f3; color: #16161a; }
@@ -124,7 +126,7 @@
     d: {{ t('айдоочу', 'водит.')|tojson }}, p: {{ t('жүргүнчү', 'пасс.')|tojson }},
     seats: {{ t('бош орун', 'мест')|tojson }}, ppl: {{ t('киши', 'чел.')|tojson }},
     som: {{ t('сом', 'сом')|tojson }}, call: {{ t('Чалуу', 'Звонок')|tojson }},
-    more: {{ t('Толук', 'Подробно')|tojson }}, none: {{ t('Бул чыпка боюнча азыр жарыя жок.', 'По этому фильтру сейчас нет объявлений.')|tojson }},
+    more: {{ t('Жарыясын көрүү', 'Объявление')|tojson }},   /* v223 */
     err: {{ t('Жүктөө болбоду. Интернетти текшерип, кайра ачыңыз.', 'Не удалось загрузить. Проверьте интернет.')|tojson }},
     lim: {{ t('Көп сурам болду, бир аздан кийин кайра басыңыз.', 'Слишком много запросов, попробуйте позже.')|tojson }},
     gone: {{ t('Бул жарыя өчүрүлгөн.', 'Объявление уже снято.')|tojson }}
