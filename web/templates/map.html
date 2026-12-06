@@ -19,7 +19,8 @@
                     min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .mp-role button.on { background: linear-gradient(135deg, #ffd84a, #ffc61a); }
   .mp-role .n { font-size: 12px; opacity: .7; }
-  #mpMap { height: 56vh; min-height: 320px; max-height: 560px; border-radius: 20px; overflow: hidden;
+  /* v215: Кыргызстандын формасы — жазы карта */
+  #mpMap { aspect-ratio: 1.7 / 1; min-height: 210px; max-height: 420px; border-radius: 20px; overflow: hidden;
            box-shadow: var(--shadow); background: #eef1f4; z-index: 0; }
   .mp-chips { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 6px; }
   .mp-chips button { border: 0; background: var(--card, #fff); color: var(--ink, #16161a); font: inherit;
@@ -105,8 +106,19 @@
   };
   var ROLE = 'driver', F = 'all', SEL = null, PICK = null, DATA = [], line = null, dst = null;
 
-  var map = L.map('mpMap', { zoomControl: true, scrollWheelZoom: false })
-             .fitBounds([[39.2, 69.3], [43.3, 80.3]]);
+  // v215: Кыргызстан толук көрүнөт; андан кичирейтүүгө жана
+  // четке сүйрөп кетүүгө болбойт.
+  var KG = L.latLngBounds([[39.17, 69.25], [43.27, 80.29]]);
+  var map = L.map('mpMap', { zoomControl: true, scrollWheelZoom: false,
+                             zoomSnap: 0.1, zoomDelta: 0.5,
+                             maxBounds: KG.pad(0.06), maxBoundsViscosity: 1.0 });
+  function fitKG() {
+    map.setMinZoom(0);
+    map.fitBounds(KG, { padding: [4, 4], animate: false });
+    map.setMinZoom(map.getZoom());
+  }
+  fitKG();
+  window.addEventListener('orientationchange', function () { setTimeout(function () { map.invalidateSize(); fitKG(); }, 300); });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
               { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   map.attributionControl.setPrefix('');
