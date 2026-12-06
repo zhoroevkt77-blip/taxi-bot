@@ -44,6 +44,13 @@
   .mp-mk.mp-on { background: #16161a; color: #ffc61a; border-color: #ffc61a; }
   .mp-mk.big { width: 40px; height: 40px; font-size: 15px; }
   .mp-mk.cl { outline: 3px dashed #16161a; outline-offset: 2px; }
+  /* v220: чоңураак тегерек жана жанында шаардын аты */
+  .mp-pin { display: flex; align-items: center; gap: 4px; pointer-events: auto; }
+  .mp-pin .mp-mk { width: 40px; height: 40px; font-size: 15px; flex: 0 0 auto; }
+  .mp-nm { background: #fff; color: #16161a; font-weight: 800; font-size: 12.5px; line-height: 1;
+           padding: 5px 8px; border-radius: 999px; box-shadow: 0 1px 5px rgba(0,0,0,.25);
+           white-space: nowrap; }
+  .mp-pin.on .mp-nm { background: #16161a; color: #ffc61a; }
   .mp-dst { width: 16px; height: 16px; border-radius: 50%; background: #16161a; border: 3px solid #ffc61a; }
   .mp-lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 14px 2px 8px; }
   .mp-lh h2 { margin: 0; font-size: 19px; letter-spacing: -.3px; }
@@ -200,7 +207,7 @@
       .forEach(function (k) {
         var pt = map.latLngToLayerPoint([g[k].lat, g[k].lon]), hit = null;
         out.forEach(function (c) {
-          if (!hit && Math.abs(c.pt.x - pt.x) < 38 && Math.abs(c.pt.y - pt.y) < 38) hit = c;
+          if (!hit && Math.abs(c.pt.x - pt.x) < 70 && Math.abs(c.pt.y - pt.y) < 30) hit = c;   // v220: аты менен
         });
         if (hit) { hit.keys.push(k); hit.n += g[k].items.length; }
         else out.push({ pt: pt, keys: [k], n: g[k].items.length, lat: g[k].lat, lon: g[k].lon });
@@ -208,14 +215,22 @@
     return out;
   }
 
+  function short(n) {          // v220: «Ош шаары» → «Ош», «Манас аэропорту» → «Манас ✈»
+    return String(n || '').replace(/ шаары$| город$/, '').replace(/ облусу$/, ' обл.')
+      .replace(/ аэропорту$| аэропорт$/i, ' ✈').replace(/^Аэропорт /, '') ;
+  }
+
   function drawMap() {
     layer.clearLayers();
     var g = groups();
     clusters(g).forEach(function (c) {
       var many = c.keys.length > 1, k = c.keys[0];
-      var ic = L.divIcon({ className: '', iconSize: [40, 40], iconAnchor: [20, 20],
-        html: '<div class="mp-mk' + (!many && SEL === k ? ' mp-on' : '') + (c.n > 9 ? ' big' : '')
-              + (many ? ' cl' : '') + '">' + c.n + '</div>' });
+      // v220: тегерек + шаардын кыска аты (бириккенде «Ош +2»)
+      var on = !many && SEL === k;
+      var nm = short(g[k].name) + (many ? ' +' + (c.keys.length - 1) : '');
+      var ic = L.divIcon({ className: '', iconSize: [170, 42], iconAnchor: [21, 21],
+        html: '<div class="mp-pin' + (on ? ' on' : '') + '"><div class="mp-mk' + (on ? ' mp-on' : '')
+              + (many ? ' cl' : '') + '">' + c.n + '</div><span class="mp-nm">' + esc(nm) + '</span></div>' });
       L.marker([c.lat, c.lon], { icon: ic, title: many ? '' : g[k].name })
         .on('click', function () {
           if (many) {
