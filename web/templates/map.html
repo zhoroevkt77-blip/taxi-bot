@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('Картадан', 'На карте') }} — Такси ТАП! Регион{% endblock %}
+
+{% block content %}
+{# v214: «Картадан» — активдүү жарыялар картада.
+   Ар бир жарыя «каяктан» шаарынын ордунда турат (GPS керек эмес).
+   Шаарды басса — тизме, жарыяны басса — жолу чийилет.
+   Номер HTML'ге чыкпайт: «Чалуу» басылганда /phone/<id> аркылуу. #}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  .mp-head { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
+  .mp-head img { width: 46px; height: 46px; object-fit: contain; }
+  .mp-head h1 { margin: 0; font-size: 26px; letter-spacing: -.5px; }
+  .mp-role { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card, #fff);
+             padding: 5px; border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 10px; }
+  .mp-role button { border: 0; background: none; font: inherit; font-weight: 800; font-size: 14px;
+                    color: var(--ink, #16161a); padding: 10px 6px; border-radius: 12px; cursor: pointer;
+                    min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .mp-role button.on { background: linear-gradient(135deg, #ffd84a, #ffc61a); }
+  .mp-role .n { font-size: 12px; opacity: .7; }
+  #mpMap { height: 56vh; min-height: 320px; max-height: 560px; border-radius: 20px; overflow: hidden;
+           box-shadow: var(--shadow); background: #eef1f4; z-index: 0; }
+  .mp-chips { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0 6px; }
+  .mp-chips button { border: 0; background: var(--card, #fff); color: var(--ink, #16161a); font: inherit;
+                     font-weight: 800; font-size: 13.5px; padding: 9px 14px; border-radius: 999px;
+                     box-shadow: var(--shadow); cursor: pointer; min-height: 40px; }
+  .mp-chips button.on { background: linear-gradient(135deg, #ffd84a, #ffc61a); }
+  .mp-mk { width: 34px; height: 34px; border-radius: 50%; background: #ffc61a; border: 2.5px solid #16161a;
+           color: #16161a; font-weight: 900; font-size: 14px; display: flex; align-items: center;
+           justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .mp-mk.mp-on { background: #16161a; color: #ffc61a; border-color: #ffc61a; }
+  .mp-mk.big { width: 40px; height: 40px; font-size: 15px; }
+  .mp-mk.cl { outline: 3px dashed #16161a; outline-offset: 2px; }
+  .mp-dst { width: 16px; height: 16px; border-radius: 50%; background: #16161a; border: 3px solid #ffc61a; }
+  .mp-lh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 14px 2px 8px; }
+  .mp-lh h2 { margin: 0; font-size: 19px; letter-spacing: -.3px; }
+  .mp-lh small { color: #6b6b75; font-weight: 700; white-space: nowrap; }
+  .mp-lh a { font-size: 13px; font-weight: 800; color: #a87700; text-decoration: none; }
+  .mp-list { display: grid; gap: 10px; }
+  .mp-card { background: var(--card, #fff); border-radius: 20px; padding: 14px; box-shadow: var(--shadow);
+             border: 2px solid transparent; cursor: pointer; }
+  .mp-card.mp-on { border-color: #ffc61a; }
+  .mp-card.mp-vip { box-shadow: 0 0 0 2px #ffc61a inset, var(--shadow); }
+  .mp-r1 { display: flex; gap: 12px; align-items: center; }
+  .mp-r1 img { flex: 0 0 auto; width: 56px; height: 34px; object-fit: contain; }
+  .mp-r1 h3 { margin: 0; font-size: 16px; font-weight: 900; letter-spacing: -.2px; }
+  .mp-r1 .m { color: #6b6b75; font-size: 13px; }
+  .mp-route { font-weight: 800; font-size: 14.5px; margin: 10px 0 6px; }
+  .mp-route i { font-style: normal; color: #e0a800; margin: 0 4px; }
+  .mp-r3 { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: #6b6b75; }
+  .mp-r3 b { color: var(--ink, #16161a); }
+  .mp-btns { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 12px; }
+  .mp-btns button, .mp-btns a { border: 0; border-radius: 14px; padding: 11px 10px; font: inherit;
+                                font-weight: 800; font-size: 14px; cursor: pointer; text-align: center;
+                                text-decoration: none; min-height: 44px; }
+  .mp-call { background: #16161a; color: #ffc61a; }
+  .mp-wa { background: #25d366; color: #fff; }
+  .mp-more { background: #f0f0f3; color: #16161a; }
+  .mp-empty { text-align: center; color: #6b6b75; background: var(--card, #fff); border-radius: 20px;
+              padding: 22px 16px; }
+  .mp-note { font-size: 12.5px; color: #6b6b75; margin: 10px 2px 0; }
+</style>
+
+<div class="mp-head">
+  <img src="/static/p_h_map.webp?v=1" alt="">
+  <h1>{{ t('Картадан', 'На карте') }}</h1>
+</div>
+
+<div class="mp-role" id="mpRole">
+  <button type="button" data-r="driver" class="on">🚕 {{ t('Айдоочулар', 'Водители') }} <span class="n" id="nD"></span></button>
+  <button type="button" data-r="passenger">🧳 {{ t('Жүргүнчүлөр', 'Пассажиры') }} <span class="n" id="nP"></span></button>
+</div>
+
+<div id="mpMap" aria-label="{{ t('Карта', 'Карта') }}"></div>
+
+<div class="mp-chips" id="mpChips">
+  <button type="button" data-f="all" class="on">{{ t('Баары', 'Все') }}</button>
+  <button type="button" data-f="to">{{ t('Бишкекке', 'В Бишкек') }}</button>
+  <button type="button" data-f="from">{{ t('Бишкектен', 'Из Бишкека') }}</button>
+  <button type="button" data-f="air">{{ t('Аэропорт', 'Аэропорт') }}</button>
+  <button type="button" data-f="local">{{ t('Аралык', 'Межгород') }}</button>
+</div>
+
+<div class="mp-lh"><h2 id="mpTitle"></h2><small id="mpCount"></small></div>
+<div class="mp-list" id="mpList"><div class="mp-empty">{{ t('Жүктөлүп жатат…', 'Загрузка…') }}</div></div>
+<p class="mp-note">{{ t('Сары тегерек — ошол жерден чыгып жаткан жарыялардын саны. Тегеректи басыңыз.',
+                        'Жёлтый круг — сколько объявлений из этого места. Нажмите на круг.') }}</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  var LANG = {{ lang|tojson }};
+  var T = {
+    allD: {{ t('Бардык айдоочулар', 'Все водители')|tojson }},
+    allP: {{ t('Бардык жүргүнчүлөр', 'Все пассажиры')|tojson }},
+    from: {{ t('шаарынан', 'отсюда')|tojson }},
+    d: {{ t('айдоочу', 'водит.')|tojson }}, p: {{ t('жүргүнчү', 'пасс.')|tojson }},
+    seats: {{ t('бош орун', 'мест')|tojson }}, ppl: {{ t('киши', 'чел.')|tojson }},
+    som: {{ t('сом', 'сом')|tojson }}, call: {{ t('Чалуу', 'Звонок')|tojson }},
+    more: {{ t('Толук', 'Подробно')|tojson }}, none: {{ t('Бул чыпка боюнча азыр жарыя жок.', 'По этому фильтру сейчас нет объявлений.')|tojson }},
+    err: {{ t('Жүктөө болбоду. Интернетти текшерип, кайра ачыңыз.', 'Не удалось загрузить. Проверьте интернет.')|tojson }},
+    lim: {{ t('Көп сурам болду, бир аздан кийин кайра басыңыз.', 'Слишком много запросов, попробуйте позже.')|tojson }},
+    gone: {{ t('Бул жарыя өчүрүлгөн.', 'Объявление уже снято.')|tojson }}
+  };
+  var ROLE = 'driver', F = 'all', SEL = null, PICK = null, DATA = [], line = null, dst = null;
+
+  var map = L.map('mpMap', { zoomControl: true, scrollWheelZoom: false })
+             .fitBounds([[39.2, 69.3], [43.3, 80.3]]);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+              { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  map.attributionControl.setPrefix('');
+  var layer = L.layerGroup().addTo(map);
+  var ready = false;
+  map.on('zoomend', function () { if (ready) drawMap(); });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pass(x) { return F === 'all' || x.cat === F; }
+  function key(x) { return x.lat.toFixed(3) + ',' + x.lon.toFixed(3); }
+
+  function groups() {
+    var g = {};
+    DATA.filter(pass).forEach(function (x) {
+      var k = key(x);
+      (g[k] = g[k] || { lat: x.lat, lon: x.lon, name: x.from, items: [] }).items.push(x);
+    });
+    return g;
+  }
+
+  // Жакын турган шаарлар (экранда 38px'тен жакын) бир тегерекке
+  // бириктирилет; аны басса — ошол жерге чоңоёт.
+  function clusters(g) {
+    var out = [];
+    Object.keys(g).sort(function (a, b) { return g[b].items.length - g[a].items.length; })
+      .forEach(function (k) {
+        var pt = map.latLngToLayerPoint([g[k].lat, g[k].lon]), hit = null;
+        out.forEach(function (c) {
+          if (!hit && Math.abs(c.pt.x - pt.x) < 38 && Math.abs(c.pt.y - pt.y) < 38) hit = c;
+        });
+        if (hit) { hit.keys.push(k); hit.n += g[k].items.length; }
+        else out.push({ pt: pt, keys: [k], n: g[k].items.length, lat: g[k].lat, lon: g[k].lon });
+      });
+    return out;
+  }
+
+  function drawMap() {
+    layer.clearLayers();
+    var g = groups();
+    clusters(g).forEach(function (c) {
+      var many = c.keys.length > 1, k = c.keys[0];
+      var ic = L.divIcon({ className: '', iconSize: [40, 40], iconAnchor: [20, 20],
+        html: '<div class="mp-mk' + (!many && SEL === k ? ' mp-on' : '') + (c.n > 9 ? ' big' : '')
+              + (many ? ' cl' : '') + '">' + c.n + '</div>' });
+      L.marker([c.lat, c.lon], { icon: ic, title: many ? '' : g[k].name })
+        .on('click', function () {
+          if (many) {
+            map.fitBounds(c.keys.map(function (x) { return [g[x].lat, g[x].lon]; }),
+                          { padding: [60, 60], maxZoom: 11 });
+            return;
+          }
+          SEL = SEL === k ? null : k; PICK = null; render();
+        })
+        .addTo(layer);
+    });
+  }
+
+  // Тандалган жарыянын жолу — масштаб өзгөргөндө кайра тартылбайт
+  function drawRoute() {
+    if (line) { map.removeLayer(line); line = null; }
+    if (dst) { map.removeLayer(dst); dst = null; }
+    if (PICK && PICK.tlat) {
+      line = L.polyline([[PICK.lat, PICK.lon], [PICK.tlat, PICK.tlon]],
+                        { color: '#16161a', weight: 4, dashArray: '9 7' }).addTo(map);
+      dst = L.marker([PICK.tlat, PICK.tlon], { icon: L.divIcon({ className: '', iconSize: [16, 16],
+             iconAnchor: [8, 8], html: '<div class="mp-dst"></div>' }) }).addTo(map);
+      map.fitBounds(line.getBounds(), { padding: [40, 40], maxZoom: 10 });
+    }
+  }
+
+  function card(x) {
+    var who = ROLE === 'driver'
+      ? (x.car || x.name || '—')
+      : ((x.name || '—') + (x.people ? ' · ' + x.people + ' ' + T.ppl : ''));
+    var meta = ROLE === 'driver'
+      ? ((x.seats ? x.seats + ' ' + T.seats : '') + (x.name && x.car ? ' · ' + x.name : ''))
+      : (x.bag || '');
+    var pic = ROLE === 'driver' ? '/static/r_car.webp' : '/static/r_bag.webp';
+    var more = '/route?from=' + encodeURIComponent(x.from) + '&to=' + encodeURIComponent(x.to)
+             + '&lang=' + LANG + (ROLE === 'passenger' ? '&role=passenger' : '');
+    return '<div class="mp-card' + (x.vip ? ' mp-vip' : '') + (PICK && PICK.id === x.id ? ' mp-on' : '') + '" data-id="' + x.id + '">'
+      + '<div class="mp-r1"><img src="' + pic + '" alt=""><div><h3>' + esc(who) + '</h3>'
+      + '<div class="m">' + esc(meta) + '</div></div></div>'
+      + '<div class="mp-route">' + esc(x.from) + '<i>→</i>' + esc(x.to) + '</div>'
+      + '<div class="mp-r3">'
+      + (x.date || x.time ? '<span>🕓 <b>' + esc([x.date, x.time].filter(Boolean).join(' · ')) + '</b></span>' : '')
+      + (x.price ? '<span>💵 <b>' + esc(x.price) + '</b></span>' : '')
+      + (x.ago ? '<span>' + esc(x.ago) + '</span>' : '') + '</div>'
+      + (x.has_phone ? '<div class="mp-btns"><button type="button" class="mp-call" data-act="tel">📞 ' + T.call + '</button>'
+         + '<button type="button" class="mp-wa" data-act="wa">WhatsApp</button>'
+         + '<a class="mp-more" href="' + more + '">' + T.more + '</a></div>'
+         : '<div class="mp-btns" style="grid-template-columns:1fr"><a class="mp-more" href="' + more + '">' + T.more + '</a></div>')
+      + '</div>';
+  }
+
+  function drawList() {
+    var g = groups(), items = DATA.filter(pass), title = ROLE === 'driver' ? T.allD : T.allP;
+    if (SEL && g[SEL]) { items = g[SEL].items; title = g[SEL].name + ' ' + T.from; }
+    else if (SEL) { SEL = null; }
+    document.getElementById('mpTitle').textContent = title;
+    document.getElementById('mpCount').textContent = items.length + ' ' + (ROLE === 'driver' ? T.d : T.p);
+    var L1 = document.getElementById('mpList');
+    if (!items.length) { L1.innerHTML = '<div class="mp-empty">' + T.none + '</div>'; return; }
+    L1.innerHTML = items.slice(0, 60).map(card).join('');
+  }
+
+  function render() { drawMap(); drawRoute(); drawList(); }
+
+  document.getElementById('mpList').addEventListener('click', function (e) {
+    var c = e.target.closest('.mp-card'); if (!c) return;
+    var id = +c.dataset.id, x = DATA.filter(function (d) { return d.id === id; })[0];
+    var act = e.target.closest('[data-act]');
+    if (act) {
+      e.preventDefault();
+      fetch('/phone/' + id, { method: 'POST' }).then(function (r) {
+        if (r.status === 429) throw new Error('lim');
+        if (!r.ok) throw new Error('gone');
+        return r.json();
+      }).then(function (j) {
+        location.href = act.dataset.act === 'wa' ? j.wa : j.tel;
+      }).catch(function (er) { alert(er.message === 'lim' ? T.lim : T.gone); });
+      return;
+    }
+    if (e.target.closest('a')) return;
+    PICK = PICK && PICK.id === id ? null : x;
+    render();
+    if (PICK) document.getElementById('mpMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  document.querySelectorAll('#mpChips button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('#mpChips button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      F = b.dataset.f; SEL = null; PICK = null; render();
+    });
+  });
+  document.querySelectorAll('#mpRole button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.r === ROLE) return;
+      document.querySelectorAll('#mpRole button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      ROLE = b.dataset.r; SEL = null; PICK = null; load();
+    });
+  });
+
+  function load() {
+    document.getElementById('mpList').innerHTML = '<div class="mp-empty">…</div>';
+    fetch('/map/data?role=' + ROLE + '&lang=' + LANG, { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) {
+        DATA = j.items || [];
+        ready = true;
+        document.getElementById('nD').textContent = j.counts ? j.counts.driver : '';
+        document.getElementById('nP').textContent = j.counts ? j.counts.passenger : '';
+        render();
+      })
+      .catch(function () { document.getElementById('mpList').innerHTML = '<div class="mp-empty">' + T.err + '</div>'; });
+  }
+  load();
+})();
+</script>
+{% endblock %}

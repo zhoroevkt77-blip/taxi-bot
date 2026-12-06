@@ -1026,6 +1026,61 @@ def index():
     return _with_lang(make_response(html))
 
 
+# ============ 🗺 v214: КАРТАДАН ============
+# Ар бир активдүү жарыя «каяктан» шаарынын ордунда көрүнөт.
+# Шаар PLACES'те жок болсо — облустун борборуна коюлат.
+_OBL_CENTER = {
+    "Бишкек": "бишкек", "Бишкек шаары": "бишкек", "Чүй облусу": "токмок",
+    "Ош шаары": "ош", "Ош облусу": "ош", "Баткен облусу": "баткен",
+    "Жалал-Абад облусу": "жалал-абад", "Нарын облусу": "нарын",
+    "Талас облусу": "талас", "Ысык-Көл облусу": "каракол",
+}
+
+
+def _map_coord(city):
+    c = pickup.city_coord(city)
+    if c:
+        return c
+    obl = CITY_OBLAST.get(city) or (city if city in _OBL_CENTER else "")
+    k = _OBL_CENTER.get(obl or "")
+    return pickup.city_coord(k) if k else None
+
+
+@app.route("/map")
+def map_page():
+    html = render_template("map.html", **_base_ctx())
+    return _with_lang(make_response(html))
+
+
+@app.route("/map/data")
+def map_data():
+    role = "passenger" if request.args.get("role") == "passenger" else "driver"
+    items = []
+    try:
+        rows = posts.search_posts(role)[:400]
+    except Exception as e:
+        print("[web] карта маалыматы катасы:", e)
+        rows = []
+    for p in rows:
+        a = _map_coord(p.get("from_city"))
+        if not a:
+            continue
+        b = _map_coord(p.get("to_city"))
+        c = _card(p)
+        items.append({
+            "id": c["id"], "from": _v(p.get("from_city")), "to": _v(p.get("to_city")),
+            "cat": _category_of(p), "lat": a[0], "lon": a[1],
+            "tlat": b[0] if b else None, "tlon": b[1] if b else None,
+            "name": c["name"], "car": c["car"], "seats": c["seats"],
+            "people": c["people"], "bag": c["bag"], "price": c["price"],
+            "date": c["date"], "time": c["time"], "ago": c["ago"],
+            "vip": c["is_vip"], "has_phone": c["has_phone"],
+        })
+    resp = jsonify(items=items, counts=role_counts())
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 @app.route("/route")
 def route():
     frm = (request.args.get("from") or "").strip()

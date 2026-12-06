@@ -162,6 +162,19 @@
   .watch-link .wl-x { flex: 0 0 auto; width: 18px; height: 18px;
                       color: #8a8a95; }
 </style>
+{# v214: Картадан көрүү #}
+<a class="watch-link" href="/map?lang={{ lang }}{% if role == 'passenger' %}&amp;role=passenger{% endif %}" style="margin-bottom:10px">
+  <span class="wl-ico" style="background:none;width:60px;height:60px">
+    <img class="ti" style="width:60px;height:60px;object-fit:contain" aria-hidden="true" src="/static/p_h_map.webp?v=1" alt="">
+  </span>
+  <span class="wl-t">
+    <b>{{ t('Картадан көрүү', 'Смотреть на карте') }}</b>
+    <span>{{ t('Ким кайдан чыгып жатканын картадан табыңыз', 'Кто откуда едет — на карте') }}</span>
+  </span>
+  <svg class="wl-x" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+       aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+</a>
 <a class="watch-link" id="watchLink"
    data-want="{{ 'passenger' if role == 'passenger' else 'driver' }}"
    href="/alerts?lang={{ lang }}{% if role == 'passenger' %}&amp;as=driver{% endif %}">
