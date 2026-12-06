@@ -31,6 +31,7 @@
   .mp-chips .c, .mp-air .c { font-weight: 900; opacity: .55; margin-left: 2px; }
   .mp-chips button.on .c, .mp-air button.on .c { opacity: .85; }
   .mp-air { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 6px; }
+  .mp-air[hidden] { display: none; }   /* v218: басылганда гана ачылат */
   .mp-air button { border: 2px solid transparent; background: var(--card, #fff); color: var(--ink, #16161a);
                    font: inherit; font-weight: 800; font-size: 13px; line-height: 1.25; padding: 7px 7px 9px;
                    border-radius: 16px; box-shadow: var(--shadow); cursor: pointer; text-align: center; }
