@@ -61,6 +61,14 @@
   .cats .cat:nth-child(-n+3) .nm { font-size: clamp(14.5px, 4.1vw, 17.5px); letter-spacing: -.5px; }
   .cats .cat .n { font-size: 22px; margin-top: 6px; }
   .cats .cat { padding-left: 4px; padding-right: 4px; }
+  /* v228: Айдоочулар / Жүргүнчүлөр — сүрөт үстүндө, чоң жазуу астында */
+  .rolesw a.v228 { flex-direction: column; gap: 4px; padding: 10px 6px 12px; }
+  .rolesw .rl { display: flex; align-items: baseline; justify-content: center; gap: 6px;
+                min-width: 0; white-space: nowrap;
+                font-size: clamp(17px, 5vw, 21px); line-height: 1.1; letter-spacing: -.4px; }
+  .rolesw .rl .n { font-size: .9em; }
+  .rolesw a.v228 .rimg.car { width: 76px; height: 46px; }
+  .rolesw a.v228 .rimg.bag { width: 46px; height: 46px; }
   /* v213: башкы беттеги иконкалар чоңураак */
   .rolesw a { gap: 9px; padding: 11px 8px; }
   .rolesw .rimg.car { width: 66px; height: 40px; }
@@ -73,15 +81,15 @@
   .watch-link .wl-ico img.ti { width: 60px !important; height: 60px !important; }
 </style>
 <div class="rolesw">
-  <a class="{{ 'on' if role != 'passenger' else '' }}" href="{{ link(role='') }}">
+  <a class="v228 {{ 'on' if role != 'passenger' else '' }}" href="{{ link(role='') }}">
     <img class="rimg car" src="/static/r_car.webp" alt="" width="45" height="27">
-    {{ t('Айдоочулар', 'Водители') }}
-    <span class="n num">{{ role_n.driver }}</span></a>
-  <a class="{{ 'on' if role == 'passenger' else '' }}"
+    <span class="rl">{{ t('Айдоочулар', 'Водители') }}
+    <span class="n num">{{ role_n.driver }}</span></span></a>
+  <a class="v228 {{ 'on' if role == 'passenger' else '' }}"
      href="{{ link(role='passenger') }}">
     <img class="rimg bag" src="/static/r_bag.webp" alt="" width="30" height="30">
-    {{ t('Жүргүнчүлөр', 'Пассажиры') }}
-    <span class="n num">{{ role_n.passenger }}</span></a>
+    <span class="rl">{{ t('Жүргүнчүлөр', 'Пассажиры') }}
+    <span class="n num">{{ role_n.passenger }}</span></span></a>
 </div>
 
 {# Категория карточкалары. «Баары» — эмблема, калгандары — SVG белгилер. #}
