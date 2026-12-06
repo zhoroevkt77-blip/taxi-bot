@@ -969,8 +969,9 @@
   </a>
 
 
-  <a class="tab {{ 'on' if request.path == '/alerts' else '' }}" href="/alerts?lang={{ lang }}">
-    <span class="i"><img class="ni" src="/static/p_h_map.webp?v=1" alt="" width="30" height="30"></span>{{ t('Кабарлар', 'Уведомления') }}
+  {# v219: Кабарлардын ордуна — Картадан издөө #}
+  <a class="tab {{ 'on' if request.path == '/map' else '' }}" href="/map?lang={{ lang }}">
+    <span class="i"><img class="ni" src="/static/p_h_map.webp?v=1" alt="" width="30" height="30"></span>{{ t('Картадан', 'Карта') }}
   </a>
 
   <a class="tab add {{ 'on' if request.path == '/post' else '' }}" href="/post?lang={{ lang }}">
@@ -983,8 +984,9 @@
   </a>
 
 
-  <a class="tab {{ 'on' if request.path == '/help' else '' }}" href="/help?lang={{ lang }}">
-    <span class="i"><img class="ni" src="/static/p_n_help.webp?v=1" alt="" width="30" height="30"></span>{{ t('Жардам', 'Помощь') }}
+  {# v219: Жардамдын ордуна — Кабарлар (Жардам Кабинетте калат) #}
+  <a class="tab {{ 'on' if request.path == '/alerts' else '' }}" href="/alerts?lang={{ lang }}">
+    <span class="i"><img class="ni" src="/static/p_ti_bell.webp?v=1" alt="" width="30" height="30"></span>{{ t('Кабарлар', 'Уведомления') }}
   </a>
 
   <a class="tab {{ 'on' if request.path == '/me' else '' }}" href="/me?lang={{ lang }}">
