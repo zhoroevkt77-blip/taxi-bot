@@ -54,6 +54,13 @@
   /* v226: категориялардын жазуулары чоңураак */
   .cats .cat .nm { font-size: 15px; line-height: 1.2; letter-spacing: -.3px; hyphens: none; }
   .cats .cat .n { font-size: 18px; margin-top: 6px; }
+  /* v227: категориялардын жазуулары дагы чоңураак */
+  .cats .cat .nm { font-size: 20px; line-height: 1.15; letter-spacing: -.4px;
+                   hyphens: none; word-break: normal; overflow-wrap: normal; }
+  /* жогорку катар тар (3 карточка) — узун сөз сыйсын */
+  .cats .cat:nth-child(-n+3) .nm { font-size: clamp(14.5px, 4.1vw, 17.5px); letter-spacing: -.5px; }
+  .cats .cat .n { font-size: 22px; margin-top: 6px; }
+  .cats .cat { padding-left: 4px; padding-right: 4px; }
   /* v213: башкы беттеги иконкалар чоңураак */
   .rolesw a { gap: 9px; padding: 11px 8px; }
   .rolesw .rimg.car { width: 66px; height: 40px; }
