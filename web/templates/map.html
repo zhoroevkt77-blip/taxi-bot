@@ -118,6 +118,21 @@
     map.setMinZoom(map.getZoom());
   }
   fitKG();
+  // v216: Кыргызстандын чек арасы; сырты бир аз күңүрттөлөт
+  fetch('/static/kg_border.json?v=1').then(function (r) { return r.json(); })
+    .then(function (rings) {
+      var ll = rings.map(function (r) { return r.map(function (p) { return [p[1], p[0]]; }); });
+      var world = [[-85, -180], [-85, 180], [85, 180], [85, -180]];
+      L.polygon([world, ll[0]], { stroke: false, fillColor: '#1b1b20', fillOpacity: 0.16,
+                                  interactive: false }).addTo(map);
+      L.polygon(ll[0], { color: '#ffffff', weight: 7, opacity: 0.9, fill: false,
+                         interactive: false }).addTo(map);
+      L.polygon(ll[0], { color: '#16161a', weight: 3, fill: false, interactive: false }).addTo(map);
+      ll.slice(1).forEach(function (h) {      // эксклавдар (Сох, Ворух ж.б.)
+        L.polygon(h, { color: '#16161a', weight: 1.5, fillColor: '#1b1b20', fillOpacity: 0.16,
+                       interactive: false }).addTo(map);
+      });
+    }).catch(function () {});
   window.addEventListener('orientationchange', function () { setTimeout(function () { map.invalidateSize(); fitKG(); }, 300); });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
               { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
