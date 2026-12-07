@@ -970,6 +970,8 @@
   /* v239: «🚕 Азыр жөнөйм» — күн «Бүгүн», убакыт «Азыр».
      Азыр же бир сааттын ичинде жөнөгөн айдоочуга онлайн болууну сунуштайбыз. */
   var nowMode = false;
+  var NOW_TXT = { driver: "🚕 " + s("Азыр жөнөйм", "Еду сейчас"),
+                  passenger: "🧳 " + s("Азыр жөнөйм", "Еду сейчас") };    /* v243 */
   function bkMin() {
     try {
       var hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bishkek", hour: "2-digit",
@@ -984,10 +986,12 @@
     return !isNaN(t) && t - bkMin() <= 60;
   }
   function liveUi() {
-    var drv = role === "driver";
-    document.getElementById("nowBtn").hidden = !drv;
-    document.getElementById("nowBtn").classList.toggle("on", drv && nowMode);
-    document.getElementById("dateCol").classList.toggle("off", drv && nowMode);
+    var drv = role === "driver";               /* v243: баскыч экөөнө тең */
+    var nb = document.getElementById("nowBtn");
+    nb.hidden = false;
+    nb.textContent = drv ? NOW_TXT.driver : NOW_TXT.passenger;
+    nb.classList.toggle("on", nowMode);
+    document.getElementById("dateCol").classList.toggle("off", nowMode);
     document.getElementById("goLive").hidden = !(drv && soon());
   }
   document.getElementById("nowBtn").addEventListener("click", function () {
@@ -1014,8 +1018,8 @@
       to_city: (mode === "air")
                    ? ((airDir === "to") ? airInfo().name : chosen.to)
                    : ((mode === "to") ? BISH : chosen.to),
-      date_offset: nowMode && role === "driver" ? "0" : val("fDate"),
-      time_text: nowMode && role === "driver" ? s("Азыр", "Сейчас") : val("fTime"),   /* v239 */
+      date_offset: nowMode ? "0" : val("fDate"),
+      time_text: nowMode ? s("Азыр", "Сейчас") : val("fTime"),   /* v239, v243 */
       go_live: role === "driver" && soon() && document.getElementById("fGoLive").checked,
       seats: val("fSeats"), car: val("fCar"),
       people_count: val("fPeople"), baggage: bagValue(),   /* v161 */
@@ -1024,7 +1028,7 @@
     };
     /* v162: форма көпкө ачык турса, тандалган убакыт өтүп кетиши
        мүмкүн. Байкабай эски убакыт менен жарыя чыгып кетпесин. */
-    if (body.date_offset === "0" && window.trTimeApply && !(nowMode && role === "driver")) {
+    if (body.date_offset === "0" && window.trTimeApply && !nowMode) {
       window.trTimeApply();
       /* Күнү да текшерилет: сааттардын баары өтүп кетсе, тизме өзү
          «Эртеңге» которулат — ошондо жарыя «бүгүн» деп кетип калбасын. */
