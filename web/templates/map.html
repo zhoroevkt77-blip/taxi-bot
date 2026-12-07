@@ -213,6 +213,12 @@
   .mp-flip:active { transform: translateX(-50%) scale(.96); }
   .mp-flip i { font-style: normal; background: #ffc61a; color: #16161a; border-radius: 999px; padding: 1px 9px;
                font-size: 13.5px; }
+  /* v248: баскычтардын түсү — капкара эмес */
+  .mp-call { background: linear-gradient(135deg, #ffd84a, #ffc61a); color: #16161a;
+             box-shadow: 0 3px 10px rgba(255,183,3,.35); }
+  .mp-more { background: #fff; color: #16161a; box-shadow: inset 0 0 0 2px #ffc61a; }
+  .mp-flip { background: #fff; color: #16161a; box-shadow: 0 0 0 2.5px #ffc61a, 0 6px 18px rgba(0,0,0,.28); }
+  .mp-pop .mp-x { background: #fff3c4; }
   /* v247: башкы беттегидей — сүрөт + жазуу, тандалганы сары */
   .mp-app .mp-role { padding: 5px; gap: 6px; }
   .mp-app .mp-role button { gap: 6px; padding: 6px 6px; min-height: 52px; border-radius: 14px; }
@@ -311,6 +317,9 @@
     if (window.map && map.invalidateSize) map.invalidateSize();
   }
   sizeUi();
+  // v248: үстүңкү карточкалардагы сүрөттөр жүктөлгөндө бийиктиги өзгөрөт — кайра өлчөйбүз
+  try { new ResizeObserver(function () { sizeUi(); }).observe(document.getElementById('mpTop')); } catch (e) {}
+  window.addEventListener('load', function () { sizeUi(); });
   var KG = L.latLngBounds([[39.17, 69.25], [43.27, 80.29]]);
   var map = window.map = L.map('mpMap', { zoomControl: false, scrollWheelZoom: true,   /* v244 */
                              zoomSnap: 0.1, zoomDelta: 0.5,
