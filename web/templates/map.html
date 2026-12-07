@@ -213,19 +213,37 @@
   .mp-flip:active { transform: translateX(-50%) scale(.96); }
   .mp-flip i { font-style: normal; background: #ffc61a; color: #16161a; border-radius: 999px; padding: 1px 9px;
                font-size: 13.5px; }
+  /* v247: башкы беттегидей — сүрөт + жазуу, тандалганы сары */
+  .mp-app .mp-role { padding: 5px; gap: 6px; }
+  .mp-app .mp-role button { gap: 6px; padding: 6px 6px; min-height: 52px; border-radius: 14px; }
+  .mp-app .mp-role .ri.car { width: 46px; height: 28px; object-fit: contain; flex: 0 0 auto; }
+  .mp-app .mp-role .ri.bag { width: 28px; height: 28px; object-fit: contain; flex: 0 0 auto; }
+  .mp-app .mp-role .rl { font-size: clamp(14px, 4.2vw, 16.5px); font-weight: 900; letter-spacing: -.4px; white-space: nowrap; }
+  .mp-app .mp-role .n { font-size: .85em; font-weight: 900; color: var(--grey, #8a8a93); opacity: 1; }
+  .mp-app .mp-role button.on .n { color: #7a5a00; }
+  .mp-app #mpChips button { background: var(--card, #fff); color: var(--ink, #16161a); padding: 6px 4px 7px;
+                            gap: 3px; min-height: 0; border-radius: 16px; }
+  .mp-app #mpChips button.on { background: linear-gradient(135deg, var(--yellow, #ffd84a) 0%, var(--yellow-2, #ffc61a) 100%);
+                               color: var(--black, #16161a); }
+  .mp-app #mpChips .ci { width: 52px; height: 30px; object-fit: cover; border-radius: 8px; display: block;
+                         box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .mp-app #mpChips .ci.logo { width: 30px; height: 30px; border-radius: 8px; }
+  .mp-app #mpChips .nm { font-size: 13.5px; font-weight: 800; line-height: 1.15; letter-spacing: -.3px; }
+  .mp-app #mpChips button .c { font-size: 15px; font-weight: 900; color: var(--grey, #8a8a93); opacity: 1; }
+  .mp-app #mpChips button.on .c { color: #7a5a00; }
 </style>
 
 {# v244: бүт экран — карта же тизме #}
 <div class="mp-app" id="mpApp">
   <div class="mp-top" id="mpTop">
     <div class="mp-role" id="mpRole">
-      <button type="button" data-r="driver" class="on">🚕 {{ t('Айдоочулар', 'Водители') }} <span class="n" id="nD"></span></button>
-      <button type="button" data-r="passenger">🧳 {{ t('Жүргүнчүлөр', 'Пассажиры') }} <span class="n" id="nP"></span></button>
+      <button type="button" data-r="driver" class="on"><img class="ri car" src="/static/r_car.webp" alt="" width="46" height="28"><span class="rl">{{ t('Айдоочулар', 'Водители') }} <span class="n" id="nD"></span></span></button>
+      <button type="button" data-r="passenger"><img class="ri bag" src="/static/r_bag.webp" alt="" width="28" height="28"><span class="rl">{{ t('Жүргүнчүлөр', 'Пассажиры') }} <span class="n" id="nP"></span></span></button>{# v247 #}
     </div>
     <div class="mp-chips" id="mpChips">
-      <button type="button" data-f="all" class="on">{{ t('Баары', 'Все') }} <span class="c"></span></button>
-      <button type="button" data-f="to">{{ t('Бишкекке бараткандар', 'Едут в Бишкек') }} <span class="c"></span></button>
-      <button type="button" data-f="from">{{ t('Бишкектен кайткандар', 'Едут из Бишкека') }} <span class="c"></span></button>{# v245 #}
+      <button type="button" data-f="all" class="on"><img class="ci logo" src="/static/icon-192.png?v=5" alt=""><span class="nm">{{ t('Баары', 'Все') }}</span> <span class="c"></span></button>
+      <button type="button" data-f="to"><img class="ci" src="/static/p_ph_bish.webp?v=1" alt=""><span class="nm">{{ t('Бишкекке бараткандар', 'Едут в Бишкек') }}</span> <span class="c"></span></button>
+      <button type="button" data-f="from"><img class="ci" src="/static/p_ph_bish.webp?v=1" alt=""><span class="nm">{{ t('Бишкектен кайткандар', 'Едут из Бишкека') }}</span> <span class="c"></span></button>{# v245, v247 #}
     </div>
   </div>
 
