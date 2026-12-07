@@ -23,6 +23,7 @@ web/app.py
 """
 
 import os
+import json      # v246
 import re
 import traceback
 from functools import lru_cache          # v163: издөөнү тездетүү
@@ -1102,6 +1103,83 @@ try:
 except Exception as _e:
     print("[web] kg_obl.json:", _e)
     _KG_OBL = "{}"
+
+
+# v246: райондордун чеги (geoBoundaries) + кыргызча аттар.
+# Ар бир районго биздин тизмедеги шаар/райондун координаты түшкөн
+# полигон ошонун аты менен аталат.
+_RAYON = None
+
+
+def _pip(x, y, ring):
+    ins = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]; xj, yj = ring[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi:
+            ins = not ins
+        j = i
+    return ins
+
+
+def _ring_area_c(ring):
+    a = cx = cy = 0.0
+    for i in range(len(ring) - 1):
+        x0, y0 = ring[i]; x1, y1 = ring[i + 1]
+        k = x0 * y1 - x1 * y0
+        a += k; cx += (x0 + x1) * k; cy += (y0 + y1) * k
+    if abs(a) < 1e-12:
+        xs = [p[0] for p in ring]; ys = [p[1] for p in ring]
+        return 0.0, (sum(xs) / len(xs), sum(ys) / len(ys))
+    return abs(a) / 2, (cx / (3 * a), cy / (3 * a))
+
+
+def _map_rayon():
+    global _RAYON
+    if _RAYON is not None:
+        return _RAYON
+    out = []
+    try:
+        raw = json.load(open(os.path.join(os.path.dirname(__file__), "static", "kg_rayon.json"),
+                             encoding="utf-8"))
+        obl = json.loads(_KG_OBL or "{}")
+        dist = _map_dist()
+        for it in raw:
+            big = max(it["r"], key=lambda r: _ring_area_c(r)[0])
+            area, (clon, clat) = _ring_area_c(big)
+            if not _pip(clon, clat, big):          # чийки форма — ичиндеги чекит
+                clon, clat = big[len(big) // 2]
+            hit = []
+            for o, ds in dist.items():
+                for d in ds:
+                    if any(_pip(d[3], d[2], r) for r in it["r"]):
+                        hit.append((o, d))
+            if hit:
+                # кичине полигон — шаар, чоң полигон — район
+                pref = "шаары" if area < 0.03 else "району"
+                hit.sort(key=lambda h: (not h[1][0].endswith(pref), h[1][0]))
+                o, d = hit[0]
+                name, key = d[0], d[1]
+            else:
+                o = next((n for n, rs in obl.items() if any(_pip(clon, clat, r) for r in rs)), "")
+                name = re.sub(r"\s+(District|Rayon|Raion|City)$", "", it.get("n") or "", flags=re.I)
+                key = ""
+            out.append({"n": re.sub(r" (району|шаары)$", "", name), "full": name, "k": key, "o": o,
+                        "c": [round(clat, 3), round(clon, 3)],
+                        "r": [[[p[1], p[0]] for p in r] for r in it["r"]]})
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        print("[web] райондор:", e)
+    _RAYON = out
+    return out
+
+
+@app.route("/map/rayon")
+def map_rayon():
+    resp = jsonify(items=_map_rayon())
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 @app.route("/map")

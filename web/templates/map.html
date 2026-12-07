@@ -145,6 +145,11 @@
   .mp-dot i { width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 1.5px solid #9a958b; flex: 0 0 auto; }
   .mp-op.on { background: #16161a; color: #ffc61a; }
   .mp-op.on b { color: #16161a; }
+  /* v246: райондордун аттары */
+  .mp-rn { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap;
+           font-size: 12px; font-weight: 800; color: #5b5650; pointer-events: none; letter-spacing: -.2px;
+           text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 4px #fff; }
+  .mp-rn.on { color: #16161a; font-size: 13px; }
   /* v237: онлайн айдоочулар — симуляциядагыдай */
   .mp-op em { font-style: normal; color: #128a40; font-weight: 900; margin-left: 2px; }
   .mp-op.sm { padding: 3px; }      /* v238: орун жок — сан гана */
@@ -298,6 +303,54 @@
     map.setMinZoom(map.getZoom());
   }
   L.control.zoom({ position: 'bottomright' }).addTo(map);      // v244
+
+  // v246: райондордун чеги — облуска жакындаганда көрүнөт, аттары кыргызча
+  var RAY = [], rayLines = L.layerGroup(), rayLabels = L.layerGroup(), RAYP = [];
+  map.createPane('rayPane'); map.getPane('rayPane').style.zIndex = 420;
+  fetch('/map/rayon').then(function (r) { return r.ok ? r.json() : { items: [] }; }).then(function (j) {
+    RAY = j.items || [];
+    if (!RAY.length) return;
+    map.attributionControl.addAttribution('© geoBoundaries');
+    RAY.forEach(function (it) {
+      var pg = L.polygon(it.r, { pane: 'rayPane', color: '#7d776b', weight: 1.2, dashArray: '3 4',
+                                 fillColor: '#ffc61a', fillOpacity: 0.001 });
+      pg.on('click', function () {
+        if (!it.k || !it.o) return;
+        if (OBL !== it.o) { OBL = it.o; oblStyle(); }
+        selCity(it.k);
+      });
+      pg._it = it; RAYP.push(pg); pg.addTo(rayLines);
+    });
+    rayUi();
+  }).catch(function () {});
+  function rayUi() {
+    if (!RAY.length) return;
+    var z = map.getZoom(), mz = map.getMinZoom(), show = z >= mz + 1.2;
+    if (show && !map.hasLayer(rayLines)) rayLines.addTo(map);
+    if (!show && map.hasLayer(rayLines)) map.removeLayer(rayLines);
+    // айдоочусу бар райондор ачык сары
+    var has = {};
+    DATA.forEach(function (x) { if (passCat(x) && x.dk) has[x.dk] = 1; });
+    RAYP.forEach(function (pg) {
+      var on = pg._it.k && has[pg._it.k], sel = CITY && pg._it.k === CITY;
+      pg.setStyle({ fillOpacity: sel ? 0.22 : on ? 0.13 : 0.001, weight: sel ? 2.4 : 1.2,
+                    color: sel ? '#16161a' : '#7d776b', dashArray: sel ? null : '3 4' });
+    });
+    rayLabels.clearLayers();
+    if (!show || z < mz + 1.6) { if (map.hasLayer(rayLabels)) map.removeLayer(rayLabels); return; }
+    if (!map.hasLayer(rayLabels)) rayLabels.addTo(map);
+    var boxes = [], b = map.getBounds().pad(0.1);
+    RAY.slice().sort(function (a, c) { return (has[c.k] ? 1 : 0) - (has[a.k] ? 1 : 0); }).forEach(function (it) {
+      if (!b.contains(it.c)) return;
+      var p = map.latLngToContainerPoint(it.c), w = it.n.length * 7 + 8;
+      var bx = [p.x - w / 2, p.y - 9, p.x + w / 2, p.y + 9];
+      if (boxes.some(function (a) { return bx[0] < a[2] && bx[2] > a[0] && bx[1] < a[3] && bx[3] > a[1]; })) return;
+      boxes.push(bx);
+      L.marker(it.c, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
+        html: '<div class="mp-rn' + (CITY && it.k === CITY ? ' on' : '') + '">' + esc(it.n) + '</div>' }) }).addTo(rayLabels);
+    });
+  }
+  map.on('zoomend moveend', function () { rayUi(); });
   fitKG();
   window.addEventListener('resize', function () { sizeUi(); });
   // v216: Кыргызстандын чек арасы; сырты бир аз күңүрттөлөт
@@ -696,7 +749,7 @@
     L1.innerHTML = items.slice(0, 60).map(card).join('');
   }
 
-  function render() { counts(); drawOblChips(); drawMap(); drawRoute(); drawList(); viewUi(); }
+  function render() { counts(); drawOblChips(); drawMap(); drawRoute(); drawList(); viewUi(); rayUi(); }   // v246
 
   // v244: «Тизме» ↔ «Карта»
   function setView(v) {
