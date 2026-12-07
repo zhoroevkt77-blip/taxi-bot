@@ -18,6 +18,24 @@
   }
   #formBox .rolerow { display: flex; gap: 8px; flex-wrap: wrap; }
   #formBox .datecol { display: block; }
+  /* v239: «Азыр жөнөйм» жана онлайн сунушу */
+  .nowbtn { display: block; width: 100%; border: 2px solid #16161a; background: #fff; color: #16161a;
+            font: inherit; font-weight: 900; font-size: 16px; padding: 13px; border-radius: 16px;
+            margin: 0 0 10px; cursor: pointer; }
+  .nowbtn.on { background: #16161a; color: #ffc61a; }
+  .nowbtn[hidden], .golive[hidden] { display: none; }
+  #dateCol.off { display: none; }      /* азыр жөнөсө — күн/саат керек эмес */
+  .golive { background: #e7f8ee; border: 2px solid #1fbf5b; border-radius: 16px; padding: 12px 14px;
+            margin: 0 0 14px; display: grid; gap: 4px; }
+  .golive b { font-size: 15.5px; font-weight: 900; color: #0f6b33; }
+  .golive span { font-size: 13.5px; color: #2d5a3d; }
+  .golive label { display: flex; gap: 8px; align-items: center; font-weight: 800; font-size: 14px;
+                  margin-top: 4px; cursor: pointer; }
+  .golive input { width: 22px; height: 22px; accent-color: #1fbf5b; flex: 0 0 auto; }
+  .dlive { margin-top: 10px; background: #e7f8ee; color: #0f6b33; border-radius: 14px; padding: 11px 13px;
+           font-size: 14px; font-weight: 700; }
+  .dlive a { color: #0f6b33; font-weight: 900; }
+  .dlive[hidden] { display: none; }
   #formBox .datecol .sel { margin-bottom: 8px; }
   .photo-pick { background: #f5f5f5 !important; color: #111 !important;
                 box-shadow: none !important; }
@@ -268,7 +286,9 @@
     </div>
 
     <div class="sec"><span>{{ t('Кайсы күнү жана кайсы убакта жолго чыгасыз?', 'В какой день и во сколько выезжаете?') }}</span></div>
-    <div class="fld datecol">
+    {# v239: айдоочу азыр жөнөсө — бир басуу #}
+    <button type="button" class="nowbtn" id="nowBtn">🚕 {{ t('Азыр жөнөйм', 'Еду сейчас') }}</button>
+    <div class="fld datecol" id="dateCol">
       <div class="sel">
         <select id="fDate">
           <option value="0">{{ today_label }}</option>
@@ -280,6 +300,12 @@
           {% for h in hours %}<option value="{{ h }}">{{ h }}</option>{% endfor %}
         </select>
       </div>
+    </div>
+
+    <div class="golive" id="goLive" hidden>
+      <b>🟢 {{ t('Азыр жөнөсөңүз — онлайн болуңуз', 'Едете сейчас — выйдите на линию') }}</b>
+      <span>{{ t('Жүргүнчүлөр сизди картада азыр турган жериңизде көрүшөт.', 'Пассажиры увидят вас на карте там, где вы сейчас.') }}</span>
+      <label><input type="checkbox" id="fGoLive" checked> {{ t('Жарыя чыккандан кийин онлайн болом', 'После публикации выйти на линию') }}</label>
     </div>
 
     <div id="driverFields">
@@ -427,6 +453,9 @@
     </div>
     <a class="go" id="seeBtn" href="/" style="display:block;text-align:center;text-decoration:none">
       🌐 {{ t('Багытты көрүү', 'Посмотреть направление') }}</a>
+    <div class="dlive" id="doneLive" hidden>🟢 {{ t('Жолго чыкканда', 'Когда выедете —') }}
+      <a href="/online?lang={{ lang }}">{{ t('«Онлайн» бетинен онлайн болуңуз', 'выйдите на линию на странице «Онлайн»') }}</a>
+      {{ t('— жүргүнчүлөр сизди картада көрүшөт.', '— пассажиры увидят вас на карте.') }}</div>
 
     {% if free_mode %}
     <div class="invc" style="margin-top:12px">
@@ -938,6 +967,43 @@
     return bad;
   }
 
+  /* v239: «🚕 Азыр жөнөйм» — күн «Бүгүн», убакыт «Азыр».
+     Азыр же бир сааттын ичинде жөнөгөн айдоочуга онлайн болууну сунуштайбыз. */
+  var nowMode = false;
+  function bkMin() {
+    try {
+      var hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bishkek", hour: "2-digit",
+                                                  minute: "2-digit", hour12: false }).format(new Date());
+      var p = hm.split(":"); return (+p[0]) * 60 + (+p[1]);
+    } catch (e) { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  }
+  function soon() {
+    if (nowMode) return true;
+    if (val("fDate") !== "0") return false;
+    var p = String(val("fTime")).split(":"), t = (+p[0]) * 60 + (+p[1] || 0);
+    return !isNaN(t) && t - bkMin() <= 60;
+  }
+  function liveUi() {
+    var drv = role === "driver";
+    document.getElementById("nowBtn").hidden = !drv;
+    document.getElementById("nowBtn").classList.toggle("on", drv && nowMode);
+    document.getElementById("dateCol").classList.toggle("off", drv && nowMode);
+    document.getElementById("goLive").hidden = !(drv && soon());
+  }
+  document.getElementById("nowBtn").addEventListener("click", function () {
+    nowMode = !nowMode;
+    if (nowMode) { var dS = document.getElementById("fDate"); dS.value = "0";
+                   dS.dispatchEvent(new Event("change")); }
+    liveUi();
+  });
+  ["fDate", "fTime"].forEach(function (id) {
+    document.getElementById(id).addEventListener("change", liveUi);
+  });
+  document.querySelectorAll("[data-role], .role, .rolerow a, .rolerow button").forEach(function (b) {
+    b.addEventListener("click", function () { setTimeout(liveUi, 0); });
+  });
+  liveUi();
+
   document.getElementById("send").addEventListener("click", function () {
     var body = {
       role: role,
@@ -948,7 +1014,9 @@
       to_city: (mode === "air")
                    ? ((airDir === "to") ? airInfo().name : chosen.to)
                    : ((mode === "to") ? BISH : chosen.to),
-      date_offset: val("fDate"), time_text: val("fTime"),
+      date_offset: nowMode && role === "driver" ? "0" : val("fDate"),
+      time_text: nowMode && role === "driver" ? s("Азыр", "Сейчас") : val("fTime"),   /* v239 */
+      go_live: role === "driver" && soon() && document.getElementById("fGoLive").checked,
       seats: val("fSeats"), car: val("fCar"),
       people_count: val("fPeople"), baggage: bagValue(),   /* v161 */
       price: val("fPrice"), name: val("fName"), comment: val("fComment"),
@@ -956,7 +1024,7 @@
     };
     /* v162: форма көпкө ачык турса, тандалган убакыт өтүп кетиши
        мүмкүн. Байкабай эски убакыт менен жарыя чыгып кетпесин. */
-    if (body.date_offset === "0" && window.trTimeApply) {
+    if (body.date_offset === "0" && window.trTimeApply && !(nowMode && role === "driver")) {
       window.trTimeApply();
       /* Күнү да текшерилет: сааттардын баары өтүп кетсе, тизме өзү
          «Эртеңге» которулат — ошондо жарыя «бүгүн» деп кетип калбасын. */
@@ -1018,7 +1086,9 @@
       token = d.token;
       /* v137: номер ансыз да ырасталган — жарыя чыгып калды */
       if (d.done) {
+        if (d.live) { location.href = d.live; return; }        /* v239: түз онлайн болуу */
         if (d.url) document.getElementById("seeBtn").href = d.url;
+        document.getElementById("doneLive").hidden = role !== "driver";
         document.getElementById("formBox").style.display = "none";
         document.getElementById("doneBox").style.display = "block";
         window.scrollTo(0, 0);

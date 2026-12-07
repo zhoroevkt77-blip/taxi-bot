@@ -228,7 +228,8 @@
   $('onSp').addEventListener('click', function () { if (seats < 8) setSeats(seats + 1); });
 
   // Бет кайра ачылса — мурунку онлайн абалы улантылат
-  var was = stored() || {{ (live_pid or '')|string|tojson }};
+  var qs = new URLSearchParams(location.search);              // v239
+  var was = (qs.get('go') && qs.get('pid')) || stored() || {{ (live_pid or '')|string|tojson }};
   if (was) {
     var r = document.querySelector('.on-pick input[value="' + was + '"]');
     if (r) { r.checked = true; r.dispatchEvent(new Event('change')); start(r); } else store(null);

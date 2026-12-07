@@ -1680,6 +1680,10 @@ def post_create():
             p = posts.get_post(pid) or {}
             url = ("/route?from=" + quote(p.get("from_city") or "")
                    + "&to=" + quote(p.get("to_city") or ""))
+            # v239: «Азыр жөнөйм» — жарыядан кийин түз онлайн болуу бетине
+            if role == "driver" and d.get("go_live"):
+                return jsonify(ok=True, token=token, done=True, url=url,
+                               live=f"/online?pid={pid}&go=1&lang={_lang()}")
             return jsonify(ok=True, token=token, done=True, url=url)
         # Чыкпай калса — төмөндөгү эски жол (бот аркылуу) иштейт
 
