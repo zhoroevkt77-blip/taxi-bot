@@ -342,7 +342,12 @@
   {% for name, n in oblasts %}
     <a class="chip {{ 'on' if obl == name else '' }} {{ 'zero' if n == 0 else '' }}"
        href="{{ link(obl=name, city="") }}">
-      {{ name }}<span class="n num">{{ n }}</span>
+      {# v232: багытка жараша жалгоо #}
+      {%- set lbl = name -%}
+      {%- if lang != 'ru' and cat in ('to', 'from') and (name.endswith('облусу') or name.endswith('шаары')) -%}
+        {%- set lbl = name ~ ('нан' if cat == 'to' else 'на') -%}
+      {%- endif %}
+      {{ lbl }}<span class="n num">{{ n }}</span>
     </a>
   {% endfor %}
 </div>
