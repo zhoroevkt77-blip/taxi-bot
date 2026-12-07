@@ -1064,8 +1064,11 @@ def map_data():
     except Exception as e:
         print("[web] карта маалыматы катасы:", e)
         rows = []
+    live = _live_rows() if role == "driver" else {}     # v233
     for p in rows:
-        a = _map_coord(p.get("from_city"))
+        lv = live.get(p.get("id"))
+        a = ((round(lv["lat"], 3), round(lv["lon"], 3)) if lv
+             else _map_coord(p.get("from_city")))
         if not a:
             continue
         b = _map_coord(p.get("to_city"))
@@ -1079,10 +1082,145 @@ def map_data():
             "people": c["people"], "bag": c["bag"], "price": c["price"],
             "date": c["date"], "time": c["time"], "ago": c["ago"],
             "vip": c["is_vip"], "has_phone": c["has_phone"],
+            "live": bool(lv), "live_ago": lv["ago"] if lv else None,
+            "live_min": lv["mins"] if lv else None,
         })
+    items.sort(key=lambda x: not x["live"])      # v233: онлайндар башында
     resp = jsonify(items=items, counts=role_counts())
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
+
+# ============ 🟢 v233: АЙДООЧУ ОНЛАЙН ============
+# Айдоочу /online бетинде «Онлайн болуу» басат — анын Бишкек
+# жарыясы картада азыркы ордунда жашыл машина болуп көрүнөт.
+# Телефон ар 15-60 секундда жайгашкан жерин жиберет; 10 мүнөт
+# жаңыланбаса, картадан өзү өчөт (таблицадан өчүрүү да керек эмес).
+LIVE_MIN = 10
+_live_ready = False
+
+
+def _live_table(cur):
+    global _live_ready
+    if _live_ready:
+        return
+    cur.execute("""CREATE TABLE IF NOT EXISTS driver_live (
+        post_id    INTEGER PRIMARY KEY,
+        account_id INTEGER,
+        lat        DOUBLE PRECISION,
+        lon        DOUBLE PRECISION,
+        started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )""")
+    _live_ready = True
+
+
+def _live_rows(account_id=None):
+    """{post_id: {lat, lon, ago, mins}} — акыркы 10 мүнөттөгүлөр гана."""
+    out = {}
+    try:
+        with db() as conn:
+            cur = conn.cursor()
+            _live_table(cur)
+            conn.commit()
+            q = ("SELECT post_id, lat, lon, "
+                 "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - updated_at))::INT AS ago, "
+                 "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - started_at))::INT AS dur "
+                 f"FROM driver_live WHERE updated_at > CURRENT_TIMESTAMP - INTERVAL '{LIVE_MIN} minutes'")
+            args = ()
+            if account_id:
+                q += " AND account_id = %s"
+                args = (account_id,)
+            cur.execute(q, args)
+            for r in cur.fetchall():
+                out[r["post_id"]] = {"lat": r["lat"], "lon": r["lon"],
+                                     "ago": max(0, int(r["ago"] or 0)),
+                                     "mins": max(0, int(r["dur"] or 0)) // 60}
+    except Exception as e:
+        print("[web] онлайн айдоочулар:", e)
+    return out
+
+
+def _bishkek_route(p):
+    frm, to = p.get("from_city") or "", p.get("to_city") or ""
+    return "Бишкек" in (frm, to) and "аэропорт" not in (frm + " " + to).lower()
+
+
+@app.route("/online")
+def online_page():
+    me = current_account()
+    if not me:
+        return redirect("/login?lang=" + _lang())
+    try:
+        mine = [p for p in posts.my_posts(me["account_id"], "driver") if _bishkek_route(p)]
+    except Exception as e:
+        print("[web] онлайн: жарыялар:", e)
+        mine = []
+    live = _live_rows(me["account_id"])
+    live_pid = next((p["id"] for p in mine if p["id"] in live), None)
+    html = render_template("online.html", mine=mine, live_pid=live_pid, **_base_ctx())
+    resp = _with_lang(make_response(html))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/online/ping", methods=["POST"])
+def online_ping():
+    me = current_account()
+    if not me:
+        return jsonify(ok=False, error="login"), 401
+    js = request.get_json(silent=True)
+    if not isinstance(js, dict):
+        return jsonify(ok=False, error="bad"), 400
+    try:
+        pid = int(js.get("post_id"))
+        lat = float(js.get("lat"))
+        lon = float(js.get("lon"))
+    except (TypeError, ValueError):
+        return jsonify(ok=False, error="bad"), 400
+    if not (39.0 <= lat <= 43.6 and 69.0 <= lon <= 80.6):
+        return jsonify(ok=False, error="out"), 400
+    p = posts.get_post(pid)
+    if (not p or not p.get("active") or p.get("role") != "driver"
+            or p.get("account_id") != me["account_id"] or not _bishkek_route(p)):
+        return jsonify(ok=False, error="none"), 404
+    try:
+        with db() as conn:
+            cur = conn.cursor()
+            _live_table(cur)
+            # Бир айдоочу — бир эле онлайн жарыя
+            cur.execute("DELETE FROM driver_live WHERE account_id = %s AND post_id <> %s",
+                        (me["account_id"], pid))
+            cur.execute("INSERT INTO driver_live (post_id, account_id, lat, lon) "
+                        "VALUES (%s, %s, %s, %s) "
+                        "ON CONFLICT (post_id) DO UPDATE SET lat = EXCLUDED.lat, "
+                        "lon = EXCLUDED.lon, updated_at = CURRENT_TIMESTAMP, "
+                        "started_at = CASE WHEN driver_live.updated_at < CURRENT_TIMESTAMP "
+                        f"- INTERVAL '{LIVE_MIN} minutes' THEN CURRENT_TIMESTAMP "
+                        "ELSE driver_live.started_at END",
+                        (pid, me["account_id"], lat, lon))
+            conn.commit()
+    except Exception as e:
+        print("[web] онлайн ping:", e)
+        return jsonify(ok=False, error="db"), 500
+    return jsonify(ok=True)
+
+
+@app.route("/online/off", methods=["POST"])
+def online_off():
+    me = current_account()
+    if not me:
+        return jsonify(ok=False, error="login"), 401
+    try:
+        with db() as conn:
+            cur = conn.cursor()
+            _live_table(cur)
+            cur.execute("DELETE FROM driver_live WHERE account_id = %s", (me["account_id"],))
+            conn.commit()
+    except Exception as e:
+        print("[web] онлайн off:", e)
+        return jsonify(ok=False, error="db"), 500
+    return jsonify(ok=True)
 
 
 @app.route("/route")

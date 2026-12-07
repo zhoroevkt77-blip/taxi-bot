@@ -81,6 +81,24 @@
   .mp-empty { text-align: center; color: #6b6b75; background: var(--card, #fff); border-radius: 20px;
               padding: 22px 16px; }
   .mp-note { font-size: 12.5px; color: #6b6b75; margin: 10px 2px 0; }
+  /* v233: онлайн айдоочулар */
+  .mp-lv { display: flex; align-items: center; gap: 4px; }
+  .mp-lv .car { width: 36px; height: 36px; border-radius: 50%; background: #1fbf5b; border: 2.5px solid #fff;
+                box-shadow: 0 0 0 3px rgba(31,191,91,.35), 0 2px 6px rgba(0,0,0,.3); display: flex;
+                align-items: center; justify-content: center; font-size: 18px; flex: 0 0 auto; }
+  .mp-lv .mp-nm { background: #1fbf5b; color: #fff; }
+  .mp-lv.on .car { box-shadow: 0 0 0 4px #16161a; }
+  .mp-badge { display: inline-flex; align-items: center; gap: 5px; background: #e7f8ee; color: #128a40;
+              font-weight: 800; font-size: 12.5px; padding: 4px 9px; border-radius: 999px; margin-bottom: 8px; }
+  .mp-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #1fbf5b; }
+  .mp-card.mp-live { border-color: #1fbf5b; }
+  .mp-golive { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+               background: var(--card, #fff); border-radius: 16px; box-shadow: var(--shadow);
+               padding: 11px 14px; margin: 10px 0 0; text-decoration: none; color: inherit; font-weight: 800; }
+  .mp-golive small { display: block; color: #6b6b75; font-weight: 600; font-size: 12.5px; }
+  .mp-golive .mp-gob { flex: 0 0 auto; background: #1fbf5b; color: #fff; border-radius: 12px; padding: 10px 13px;
+                       white-space: nowrap; font-size: 14px; }
+  .mp-golive[hidden] { display: none; }
 </style>
 
 <div class="mp-head">
@@ -95,6 +113,12 @@
 
 <div id="mpMap" aria-label="{{ t('Карта', 'Карта') }}"></div>
 
+{# v233: айдоочулар үчүн — онлайн болуу #}
+<a class="mp-golive" id="mpGoLive" href="/online?lang={{ lang }}">
+  <span>🟢&nbsp;{{ t('Айдоочусузбу?', 'Вы водитель?') }}<small>{{ t('Онлайн болуп, картада көрүнүңүз', 'Выйдите на линию и будьте на карте') }}</small></span>
+  <span class="mp-gob">{{ t('Онлайн болуу', 'На линию') }}</span>
+</a>
+
 {# v217: Башкы беттегидей толук аталыштар; сандар JS менен #}
 <div class="mp-chips" id="mpChips">
   <button type="button" data-f="all" class="on">{{ t('Баары', 'Все') }} <span class="c"></span></button>
@@ -107,7 +131,8 @@
 <div class="mp-lh"><h2 id="mpTitle"></h2><small id="mpCount"></small></div>
 <div class="mp-list" id="mpList"><div class="mp-empty">{{ t('Жүктөлүп жатат…', 'Загрузка…') }}</div></div>
 <p class="mp-note">{{ t('Сары тегерек — ошол жерден чыгып жаткан жарыялардын саны. Тегеректи басыңыз.',
-                        'Жёлтый круг — сколько объявлений из этого места. Нажмите на круг.') }}</p>
+                        'Жёлтый круг — сколько объявлений из этого места. Нажмите на круг.') }}
+  {{ t('Жашыл машина — азыр онлайн айдоочу, ал турган жерде.', 'Зелёная машина — водитель на линии, там где он сейчас.') }}</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -124,7 +149,11 @@
     none: {{ t('Бул чыпка боюнча азыр жарыя жок.', 'По этому фильтру сейчас нет объявлений.')|tojson }},   /* v225 */
     err: {{ t('Жүктөө болбоду. Интернетти текшерип, кайра ачыңыз.', 'Не удалось загрузить. Проверьте интернет.')|tojson }},
     lim: {{ t('Көп сурам болду, бир аздан кийин кайра басыңыз.', 'Слишком много запросов, попробуйте позже.')|tojson }},
-    gone: {{ t('Бул жарыя өчүрүлгөн.', 'Объявление уже снято.')|tojson }}
+    gone: {{ t('Бул жарыя өчүрүлгөн.', 'Объявление уже снято.')|tojson }},
+    live: {{ t('Онлайн', 'На линии')|tojson }}, lmin: {{ t('мүн', 'мин')|tojson }},
+    lnow: {{ t('азыр жаңыланды', 'обновлено сейчас')|tojson }},
+    lago: {{ t('мүн мурун жаңыланды', 'мин назад обновлено')|tojson }},
+    lon: {{ t('онлайн', 'на линии')|tojson }}
   };
   var ROLE = 'driver', F = 'all', SEL = null, PICK = null, DATA = [], line = null, dst = null;
 
@@ -189,7 +218,7 @@
 
   function groups() {
     var g = {};
-    DATA.filter(pass).forEach(function (x) {
+    DATA.filter(function (x) { return pass(x) && !x.live; }).forEach(function (x) {   // v233
       var k = key(x);
       (g[k] = g[k] || { lat: x.lat, lon: x.lon, name: x.from, items: [] }).items.push(x);
     });
@@ -239,6 +268,19 @@
         })
         .addTo(layer);
     });
+    // v233: онлайн айдоочулар — ар бири өз ордунда, жашыл
+    DATA.filter(function (x) { return x.live && pass(x); }).forEach(function (x) {
+      var on = PICK && PICK.id === x.id;
+      var nm = (x.car || x.name || T.live) + (x.seats ? ' · ' + x.seats : '');
+      var ic = L.divIcon({ className: '', iconSize: [170, 40], iconAnchor: [18, 18],
+        html: '<div class="mp-lv' + (on ? ' on' : '') + '"><span class="car">🚕</span><span class="mp-nm">'
+              + esc(nm) + '</span></div>' });
+      L.marker([x.lat, x.lon], { icon: ic, zIndexOffset: 1000 }).on('click', function () {
+        SEL = null; PICK = x; render();
+        var c = document.querySelector('.mp-card[data-id="' + x.id + '"]');
+        if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }).addTo(layer);
+    });
   }
 
   // Тандалган жарыянын жолу — масштаб өзгөргөндө кайра тартылбайт
@@ -264,8 +306,10 @@
     var pic = ROLE === 'driver' ? '/static/r_car.webp' : '/static/r_bag.webp';
     var more = '/route?from=' + encodeURIComponent(x.from) + '&to=' + encodeURIComponent(x.to)
              + '&lang=' + LANG + (ROLE === 'passenger' ? '&role=passenger' : '');
-    return '<div class="mp-card' + (x.vip ? ' mp-vip' : '') + (PICK && PICK.id === x.id ? ' mp-on' : '') + '" data-id="' + x.id + '">'
-      + '<div class="mp-r1"><img src="' + pic + '" alt=""><div><h3>' + esc(who) + '</h3>'
+    var badge = x.live ? '<div class="mp-badge">' + T.live + ' · ' + (x.live_ago < 90 ? T.lnow
+      : Math.round(x.live_ago / 60) + ' ' + T.lago) + '</div>' : '';    // v233
+    return '<div class="mp-card' + (x.live ? ' mp-live' : '') + (x.vip ? ' mp-vip' : '') + (PICK && PICK.id === x.id ? ' mp-on' : '') + '" data-id="' + x.id + '">'
+      + badge + '<div class="mp-r1"><img src="' + pic + '" alt=""><div><h3>' + esc(who) + '</h3>'
       + '<div class="m">' + esc(meta) + '</div></div></div>'
       + '<div class="mp-route">' + esc(x.from) + '<i>→</i>' + esc(x.to) + '</div>'
       + '<div class="mp-r3">'
@@ -284,7 +328,9 @@
     if (SEL && g[SEL]) { items = g[SEL].items; title = g[SEL].name + ' ' + T.from; }
     else if (SEL) { SEL = null; }
     document.getElementById('mpTitle').textContent = title;
-    document.getElementById('mpCount').textContent = items.length + ' ' + (ROLE === 'driver' ? T.d : T.p);
+    var nl = items.filter(function (x) { return x.live; }).length;     // v233
+    document.getElementById('mpCount').textContent = items.length + ' ' + (ROLE === 'driver' ? T.d : T.p)
+      + (nl ? ' · 🟢 ' + nl + ' ' + T.lon : '');
     var L1 = document.getElementById('mpList');
     if (!items.length) { L1.innerHTML = '<div class="mp-empty">' + T.none + '</div>'; return; }
     L1.innerHTML = items.slice(0, 60).map(card).join('');
@@ -338,7 +384,21 @@
     });
   });
 
+  // v233: онлайн айдоочулар жылып турат — ар 30 секундда жаңыртабыз
+  setInterval(function () {
+    if (document.visibilityState !== 'visible' || ROLE !== 'driver' || !ready) return;
+    fetch('/map/data?role=driver&lang=' + LANG, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || ROLE !== 'driver') return;
+        DATA = j.items || [];
+        if (PICK) PICK = DATA.filter(function (d) { return d.id === PICK.id; })[0] || null;
+        counts(); drawMap(); drawList();
+      }).catch(function () {});
+  }, 30000);
+
   function load() {
+    document.getElementById('mpGoLive').hidden = ROLE !== 'driver';     // v233
     document.getElementById('mpList').innerHTML = '<div class="mp-empty">…</div>';
     fetch('/map/data?role=' + ROLE + '&lang=' + LANG, { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })

@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('Онлайн болуу', 'Выйти на линию') }} — Такси ТАП! Регион{% endblock %}
+
+{% block content %}
+{# v233: Айдоочу «Онлайн болот» — жарыясы картада анын азыркы ордунда
+   жашыл болуп көрүнөт. Сайт ачык турганда гана жаңыланат; 10 мүнөт
+   жаңыланбаса, өзү оффлайн болот. #}
+<style>
+  .on-h { margin: 4px 0 4px; font-size: 26px; letter-spacing: -.5px; }
+  .on-lead { color: #6b6b75; margin: 0 0 14px; font-size: 14.5px; }
+  .on-card { background: var(--card, #fff); border-radius: 20px; box-shadow: var(--shadow);
+             padding: 14px; margin-bottom: 10px; border: 2.5px solid transparent; }
+  .on-pick { cursor: pointer; display: block; }
+  .on-pick.on { border-color: #ffc61a; background: #fffaf0; }
+  .on-pick input { display: none; }
+  .on-rt { font-weight: 900; font-size: 16.5px; letter-spacing: -.2px; }
+  .on-rt i { font-style: normal; color: #e0a800; margin: 0 4px; }
+  .on-mt { color: #6b6b75; font-size: 13.5px; margin-top: 4px; }
+  .on-pw { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+           width: 190px; height: 190px; margin: 18px auto 14px; border-radius: 50%; border: 0;
+           background: radial-gradient(circle at 35% 30%, #ffe27a, #ffc61a 60%, #e6a800);
+           color: #16161a; font: inherit; font-weight: 900; font-size: 19px; line-height: 1.15;
+           box-shadow: 0 10px 30px rgba(230,168,0,.45), inset 0 -6px 0 rgba(0,0,0,.08); cursor: pointer; }
+  .on-pw svg { width: 46px; height: 46px; }
+  .on-pw:active { transform: scale(.97); }
+  .on-pw[disabled] { opacity: .6; }
+  .on-why { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .on-why li { background: var(--card, #fff); border-radius: 16px; box-shadow: var(--shadow);
+               padding: 11px 13px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
+  .on-why b { font-size: 20px; }
+  .on-live { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+             background: #1fbf5b; color: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px;
+             font-weight: 800; }
+  .on-live b { font-size: 17px; }
+  .on-live span { font-size: 13px; opacity: .95; }
+  .on-step { display: flex; align-items: center; gap: 10px; }
+  .on-step button { width: 42px; height: 42px; border-radius: 12px; border: 0; background: #f0f0f3;
+                    font: inherit; font-size: 22px; font-weight: 900; cursor: pointer; }
+  .on-step b { min-width: 28px; text-align: center; font-size: 20px; }
+  .on-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .on-btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 14px; font: inherit;
+            font-weight: 900; font-size: 15.5px; cursor: pointer; text-align: center; text-decoration: none;
+            margin-top: 8px; }
+  .on-btn.k { background: #16161a; color: #ffc61a; }
+  .on-btn.r { background: #fde8e8; color: #c62828; }
+  .on-btn.y { background: linear-gradient(135deg, #ffd84a, #ffc61a); color: #16161a; }
+  .on-tip { font-size: 12.5px; color: #6b6b75; margin: 12px 2px 0; line-height: 1.45; }
+  .on-err { background: #fff3f3; color: #b3261e; border-radius: 14px; padding: 11px 13px; font-size: 14px;
+            margin: 10px 0; font-weight: 700; }
+  .on-err[hidden], #onOn[hidden], #onOff[hidden] { display: none; }
+</style>
+
+<h1 class="on-h">{{ t('Онлайн болуу', 'Выйти на линию') }}</h1>
+
+{% if not mine %}
+  <p class="on-lead">{{ t('Онлайн болуу үчүн адегенде Бишкекке же Бишкектен айдоочу катары жарыя бериңиз.',
+                         'Чтобы выйти на линию, сначала подайте объявление водителя в Бишкек или из Бишкека.') }}</p>
+  <a class="on-btn y" href="/post?lang={{ lang }}">＋ {{ t('Жарыя берүү', 'Подать объявление') }}</a>
+{% else %}
+
+<div id="onOff">
+  <p class="on-lead">{{ t('Онлайн болсоңуз, жүргүнчүлөр сизди картада азыр турган жериңизде көрүп, түз чалышат.',
+                         'На линии пассажиры видят вас на карте там, где вы сейчас, и звонят напрямую.') }}</p>
+  {% for p in mine %}
+  <label class="on-card on-pick {{ 'on' if loop.first else '' }}">
+    <input type="radio" name="pid" value="{{ p.id }}" data-seats="{{ p.seats or '' }}" {{ 'checked' if loop.first else '' }}>
+    <div class="on-rt">{{ p.from_city }}<i>→</i>{{ p.to_city }}</div>
+    <div class="on-mt">{{ p.car or '' }}{% if p.seats %} · {{ p.seats }} {{ t('бош орун', 'мест') }}{% endif %}{% if p.time_text %} · 🕓 {{ p.time_text }}{% endif %}{% if p.price %} · 💵 {{ p.price }}{% endif %}</div>
+  </label>
+  {% endfor %}
+  <button type="button" class="on-pw" id="onGo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>
+    {{ t('Онлайн', 'Выйти') }}<br>{{ t('болуу', 'на линию') }}
+  </button>
+  <div class="on-err" id="onErr" hidden></div>
+  <ul class="on-why">
+    <li><b>👀</b>{{ t('Жүргүнчүлөр сизди картада жашыл машина болуп көрөт', 'Пассажиры видят вас на карте зелёной машиной') }}</li>
+    <li><b>📞</b>{{ t('Номериңиз жарыядагыдай — «Чалуу» басканда гана ачылат', 'Номер как в объявлении — открывается только по кнопке «Звонок»') }}</li>
+    <li><b>🆓</b>{{ t('Акысыз — жарыяңыз бар болсо жетиштүү', 'Бесплатно — достаточно вашего объявления') }}</li>
+  </ul>
+</div>
+
+<div id="onOn" hidden>
+  <div class="on-live"><b id="onTm">● {{ t('Онлайн', 'На линии') }} 00:00</b><span id="onUp"></span></div>
+  <div class="on-card"><div class="on-rt" id="onRt"></div><div class="on-mt" id="onMt"></div></div>
+  <div class="on-card">
+    <div class="on-row"><b>{{ t('Бош орун', 'Свободных мест') }}</b>
+      <div class="on-step"><button type="button" id="onSm">−</button><b id="onSv">—</b><button type="button" id="onSp">+</button></div></div>
+    <p class="on-mt" style="margin:8px 0 0">{{ t('Жүргүнчү алган сайын азайтыңыз. 0 болсо, жарыя жабылат жана оффлайн болосуз.',
+                                                 'Уменьшайте, когда берёте пассажиров. При 0 объявление закроется.') }}</p>
+  </div>
+  <div class="on-err" id="onErr2" hidden></div>
+  <a class="on-btn k" href="/map?lang={{ lang }}">🗺 {{ t('Картадан көрүү', 'Смотреть на карте') }}</a>
+  <button type="button" class="on-btn r" id="onStop">⏸ {{ t('Оффлайн болуу', 'Уйти с линии') }}</button>
+  <p class="on-tip">📱 {{ t('Бул бет ачык турушу керек: башка тиркемеге өтсөңүз же экран өчсө, жайгашкан жериңиз жаңыланбай калат. 10 мүнөт жаңыланбаса, картадан өзү өчөсүз.',
+                           'Страница должна оставаться открытой: если свернуть её или экран погаснет, место не обновится. Через 10 минут без обновлений вы исчезнете с карты.') }}</p>
+</div>
+
+<script>
+(function () {
+  var T = {
+    on: {{ t('Онлайн', 'На линии')|tojson }},
+    upd: {{ t('жаңыланды', 'обновлено')|tojson }}, now: {{ t('азыр', 'сейчас')|tojson }},
+    sec: {{ t('сек мурун', 'сек назад')|tojson }}, wait: {{ t('жайгашкан жер изделүүдө…', 'ищем местоположение…')|tojson }},
+    deny: {{ t('Жайгашкан жерге уруксат берилген жок. Браузердин жөндөөлөрүнөн ушул сайтка «Жайгашкан жер» уруксатын күйгүзүп, кайра басыңыз.',
+               'Нет доступа к местоположению. Разрешите его этому сайту в настройках браузера и нажмите снова.')|tojson }},
+    nogeo: {{ t('Бул телефондо жайгашкан жерди аныктоо иштебейт.', 'На этом устройстве геолокация недоступна.')|tojson }},
+    out: {{ t('Сиз Кыргызстандын сыртында турасыз окшойт — картага коюуга болбойт.', 'Похоже, вы за пределами Кыргызстана.')|tojson }},
+    gone: {{ t('Жарыя жабылды же өчүрүлдү — оффлайн болдуңуз.', 'Объявление закрыто — вы ушли с линии.')|tojson }},
+    net: {{ t('Интернет үзүлдү, кайра аракет жасалып жатат…', 'Нет интернета, пробуем снова…')|tojson }},
+    full: {{ t('Орун 0 болсо, жарыя жабылат. Макулсузбу?', 'При 0 мест объявление закроется. Продолжить?')|tojson }},
+    seats: {{ t('бош орун', 'мест')|tojson }}
+  };
+  var KEY = 'tr_live_pid';
+  var PID = null, watch = null, beat = null, clock = null, lock = null;
+  var last = null, sentAt = 0, sentPos = null, T0 = 0, seats = 0;
+  function $(id) { return document.getElementById(id); }
+  function store(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} }
+  function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function err(id, m) { var e = $(id); e.textContent = m || ''; e.hidden = !m; }
+  function mm(x) { return String(x).padStart(2, '0'); }
+
+  document.querySelectorAll('.on-pick input').forEach(function (r) {
+    r.addEventListener('change', function () {
+      document.querySelectorAll('.on-pick').forEach(function (l) { l.classList.toggle('on', l.contains(r) && r.checked); });
+    });
+  });
+  function picked() { var r = document.querySelector('.on-pick input:checked'); return r || null; }
+
+  function post(url, body) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._s = r.status; return j; }); });
+  }
+  function dist(a, b) {     // метр менен болжолдуу
+    var dx = (a.lon - b.lon) * 111320 * Math.cos(a.lat * Math.PI / 180), dy = (a.lat - b.lat) * 110540;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function send(force) {
+    if (!PID || !last) return;
+    var now = Date.now();
+    if (!force && now - sentAt < 15000 && sentPos && dist(last, sentPos) < 80) return;
+    sentAt = now; sentPos = last;
+    post('/online/ping', { post_id: PID, lat: last.lat, lon: last.lon }).then(function (j) {
+      if (j.ok) { err('onErr2', ''); return; }
+      if (j.error === 'out') { err('onErr2', T.out); return; }
+      if (j._s === 404 || j._s === 401) { stop(true); err('onErr', T.gone); }
+    }).catch(function () { err('onErr2', T.net); sentAt = 0; });
+  }
+  function wake() {
+    try { if ('wakeLock' in navigator && !lock) navigator.wakeLock.request('screen').then(function (l) {
+      lock = l; l.addEventListener('release', function () { lock = null; }); }).catch(function () {}); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && PID) { wake(); send(true); }
+  });
+
+  function tick() {
+    var t = Math.floor((Date.now() - T0) / 1000);
+    $('onTm').textContent = '● ' + T.on + ' ' + mm(Math.floor(t / 60)) + ':' + mm(t % 60);
+    if (!sentAt) { $('onUp').textContent = '📍 ' + T.wait; return; }
+    var u = Math.floor((Date.now() - sentAt) / 1000);
+    $('onUp').textContent = '📍 ' + T.upd + ': ' + (u < 3 ? T.now : u + ' ' + T.sec);
+  }
+
+  function start(r) {
+    if (!navigator.geolocation) { err('onErr', T.nogeo); return; }
+    err('onErr', '');
+    PID = +r.value; seats = parseInt(r.dataset.seats, 10) || 0;
+    var lab = r.closest('label');
+    $('onRt').innerHTML = lab.querySelector('.on-rt').innerHTML;
+    $('onMt').textContent = lab.querySelector('.on-mt').textContent;
+    $('onSv').textContent = seats || '—';
+    $('onGo').disabled = true;
+    watch = navigator.geolocation.watchPosition(function (pos) {
+      last = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      if (!T0) {                       // биринчи жолу — экранды алмаштырабыз
+        T0 = Date.now(); store(PID);
+        $('onOff').hidden = true; $('onOn').hidden = false; $('onGo').disabled = false;
+        clock = setInterval(tick, 1000); beat = setInterval(function () { send(true); }, 60000);
+        wake(); window.scrollTo(0, 0);
+      }
+      send(false); tick();
+    }, function (e) {
+      $('onGo').disabled = false;
+      if (e.code === 1) { stop(false); store(null); err('onErr', T.deny); }
+      else if (!T0) { err('onErr', T.wait); }
+    }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
+  }
+
+  function stop(silent) {
+    if (watch != null) navigator.geolocation.clearWatch(watch);
+    clearInterval(beat); clearInterval(clock);
+    watch = beat = clock = null;
+    if (lock) { try { lock.release(); } catch (e) {} lock = null; }
+    if (!silent && PID) post('/online/off', { post_id: PID });
+    PID = null; last = null; sentAt = 0; sentPos = null; T0 = 0;
+    store(null);
+    $('onOn').hidden = true; $('onOff').hidden = false; $('onGo').disabled = false;
+  }
+
+  $('onGo').addEventListener('click', function () { var r = picked(); if (r) start(r); });
+  $('onStop').addEventListener('click', function () { stop(false); });
+
+  function setSeats(v) {
+    if (v === 0 && !confirm(T.full)) return;
+    post('/myposts/seats/' + PID, { seats: v }).then(function (j) {
+      if (j.closed) { stop(false); err('onErr', T.gone); location.reload(); return; }
+      if (j.ok) { seats = j.seats; $('onSv').textContent = seats;
+        var r = document.querySelector('.on-pick input[value="' + PID + '"]'); if (r) r.dataset.seats = seats; }
+    }).catch(function () { err('onErr2', T.net); });
+  }
+  $('onSm').addEventListener('click', function () { if (seats > 0) setSeats(seats - 1); });
+  $('onSp').addEventListener('click', function () { if (seats < 8) setSeats(seats + 1); });
+
+  // Бет кайра ачылса — мурунку онлайн абалы улантылат
+  var was = stored() || {{ (live_pid or '')|string|tojson }};
+  if (was) {
+    var r = document.querySelector('.on-pick input[value="' + was + '"]');
+    if (r) { r.checked = true; r.dispatchEvent(new Event('change')); start(r); } else store(null);
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}
