@@ -25,6 +25,21 @@
   .on-pw svg { width: 46px; height: 46px; }
   .on-pw:active { transform: scale(.97); }
   .on-pw[disabled] { opacity: .6; }
+  /* v240: которгуч — өчүк: боз, күйүк: сары */
+  .on-swrow { display: flex; align-items: center; justify-content: space-between; gap: 14px;
+              padding: 16px 16px 16px 18px; margin: 16px 0 12px; cursor: pointer; }
+  .on-swrow b { display: block; font-size: 19px; font-weight: 900; letter-spacing: -.2px; }
+  .on-swrow small { display: block; color: #6b6b75; font-size: 13.5px; font-weight: 600; }
+  .sw { position: relative; flex: 0 0 auto; width: 76px; height: 44px; border: 0; border-radius: 22px;
+        background: #dcdce1; cursor: pointer; padding: 0; transition: background .25s;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,.12); }
+  .sw i { position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #fff;
+          box-shadow: 0 3px 8px rgba(0,0,0,.25); transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+  .sw.on { background: #ffc61a; }
+  .sw.on i { transform: translateX(32px); }
+  .sw:focus-visible { outline: 3px solid #2f7de1; outline-offset: 3px; }
+  .sw[disabled] { cursor: wait; }
+  @media (prefers-reduced-motion: reduce) { .sw, .sw i { transition: none; } }
   .on-why { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
   .on-why li { background: var(--card, #fff); border-radius: 16px; box-shadow: var(--shadow);
                padding: 11px 13px; font-size: 14px; display: flex; gap: 10px; align-items: center; }
@@ -69,13 +84,16 @@
     <div class="on-mt">{{ p.car or '' }}{% if p.seats %} · {{ p.seats }} {{ t('бош орун', 'мест') }}{% endif %}{% if p.time_text %} · 🕓 {{ p.time_text }}{% endif %}{% if p.price %} · 💵 {{ p.price }}{% endif %}</div>
   </label>
   {% endfor %}
-  <button type="button" class="on-pw" id="onGo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>
-    {{ t('Онлайн', 'Выйти') }}<br>{{ t('болуу', 'на линию') }}
-  </button>
+  {# v240: которгуч #}
+  <div class="on-card on-swrow" id="onGoRow">
+    <div><b>{{ t('Онлайн болуу', 'Выйти на линию') }}</b>
+      <small>{{ t('Күйгүзсөңүз, жүргүнчүлөр сизди картада көрөт', 'Включите — пассажиры увидят вас на карте') }}</small></div>
+    <button type="button" class="sw" id="onGo" role="switch" aria-checked="false"
+            aria-label="{{ t('Онлайн болуу', 'Выйти на линию') }}"><i></i></button>
+  </div>
   <div class="on-err" id="onErr" hidden></div>
   <ul class="on-why">
-    <li><b>👀</b>{{ t('Жүргүнчүлөр сизди картада жашыл машина болуп көрөт', 'Пассажиры видят вас на карте зелёной машиной') }}</li>
+    <li><b>👀</b>{{ t('Жүргүнчүлөр сизди картада сары такси болуп көрөт', 'Пассажиры видят вас на карте жёлтым такси') }}</li>
     <li><b>📞</b>{{ t('Номериңиз жарыядагыдай — «Чалуу» басканда гана ачылат', 'Номер как в объявлении — открывается только по кнопке «Звонок»') }}</li>
     <li><b>🆓</b>{{ t('Акысыз — жарыяңыз бар болсо жетиштүү', 'Бесплатно — достаточно вашего объявления') }}</li>
   </ul>
@@ -83,6 +101,12 @@
 
 <div id="onOn" hidden>
   <div class="on-live"><b id="onTm">● {{ t('Онлайн', 'На линии') }} 00:00</b><span id="onUp"></span></div>
+  <div class="on-card on-swrow" id="onStopRow">{# v240 #}
+    <div><b>{{ t('Онлайнсыз', 'Вы на линии') }}</b>
+      <small>{{ t('Өчүрсөңүз, картадан жоголосуз', 'Выключите — исчезнете с карты') }}</small></div>
+    <button type="button" class="sw on" id="onStop" role="switch" aria-checked="true"
+            aria-label="{{ t('Оффлайн болуу', 'Уйти с линии') }}"><i></i></button>
+  </div>
   <div class="on-card"><div class="on-rt" id="onRt"></div><div class="on-mt" id="onMt"></div></div>
   <div class="on-card">
     <div class="on-row"><b>{{ t('Бош орун', 'Свободных мест') }}</b>
@@ -91,8 +115,7 @@
                                                  'Уменьшайте, когда берёте пассажиров. При 0 объявление закроется.') }}</p>
   </div>
   <div class="on-err" id="onErr2" hidden></div>
-  <a class="on-btn k" href="/map?lang={{ lang }}">🗺 {{ t('Картадан көрүү', 'Смотреть на карте') }}</a>
-  <button type="button" class="on-btn r" id="onStop">⏸ {{ t('Оффлайн болуу', 'Уйти с линии') }}</button>
+  <a class="on-btn k" href="/map?lang={{ lang }}">🗺 {{ t('Онлайн карта', 'Онлайн карта') }}</a>
   <p class="on-tip">📱 {{ t('Бул бет ачык турушу керек: башка тиркемеге өтсөңүз же экран өчсө, жайгашкан жериңиз жаңыланбай калат. 10 мүнөт жаңыланбаса, картадан өзү өчөсүз.',
                            'Страница должна оставаться открытой: если свернуть её или экран погаснет, место не обновится. Через 10 минут без обновлений вы исчезнете с карты.') }}</p>
 </div>
@@ -184,6 +207,7 @@
     $('onMt').textContent = lab.querySelector('.on-mt').textContent;
     $('onSv').textContent = seats || '—';
     $('onGo').disabled = true;
+    $('onGo').classList.add('on'); $('onGo').setAttribute('aria-checked', 'true');    // v240
     watch = navigator.geolocation.watchPosition(function (pos) {
       var h = pos.coords.heading, sp = pos.coords.speed;
       last = { lat: pos.coords.latitude, lon: pos.coords.longitude,
@@ -197,6 +221,7 @@
       send(false); tick();
     }, function (e) {
       $('onGo').disabled = false;
+      if (e.code === 1) { $('onGo').classList.remove('on'); $('onGo').setAttribute('aria-checked', 'false'); }   // v240
       if (e.code === 1) { stop(false); store(null); err('onErr', T.deny); }
       else if (!T0) { err('onErr', T.wait); }
     }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
@@ -211,10 +236,19 @@
     PID = null; last = null; sentAt = 0; sentPos = null; T0 = 0;
     store(null);
     $('onOn').hidden = true; $('onOff').hidden = false; $('onGo').disabled = false;
+    $('onGo').classList.remove('on'); $('onGo').setAttribute('aria-checked', 'false');    // v240
+    $('onStop').classList.add('on');
   }
 
   $('onGo').addEventListener('click', function () { var r = picked(); if (r) start(r); });
-  $('onStop').addEventListener('click', function () { stop(false); });
+  // v240: өчүргөндө которгуч адегенде солго жылат, андан кийин бет алмашат
+  $('onStop').addEventListener('click', function () {
+    $('onStop').classList.remove('on');
+    setTimeout(function () { stop(false); }, 260);
+  });
+  // катардын өзүн басса да иштейт
+  $('onGoRow').addEventListener('click', function (e) { if (e.target.closest('.sw')) return; $('onGo').click(); });
+  $('onStopRow').addEventListener('click', function (e) { if (e.target.closest('.sw')) return; $('onStop').click(); });
 
   function setSeats(v) {
     if (v === 0 && !confirm(T.full)) return;
