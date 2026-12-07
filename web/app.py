@@ -1275,6 +1275,30 @@ def online_ping():
     return jsonify(ok=True)
 
 
+@app.route("/online/count")
+def online_count():
+    """v238: менюдагы жашыл сан — азыр канча айдоочу онлайн, мен онлайнмынбы."""
+    n, mine = 0, False
+    me = current_account()
+    try:
+        with db() as conn:
+            cur = conn.cursor()
+            _live_table(cur)
+            conn.commit()
+            cur.execute("SELECT l.account_id FROM driver_live l JOIN posts p ON p.id = l.post_id "
+                        "WHERE p.active = 1 AND l.updated_at > CURRENT_TIMESTAMP - INTERVAL "
+                        f"'{LIVE_MIN} minutes'")
+            rows = cur.fetchall()
+        n = len(rows)
+        if me:
+            mine = any(r["account_id"] == me["account_id"] for r in rows)
+    except Exception as e:
+        print("[web] онлайн саны:", e)
+    resp = jsonify(n=n, me=mine)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 @app.route("/online/off", methods=["POST"])
 def online_off():
     me = current_account()

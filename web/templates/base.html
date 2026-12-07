@@ -800,6 +800,15 @@
     transition: transform .16s;
   }
   .tab .i svg { width: 22px; height: 22px; display: block; }
+  /* v238: «Онлайн» — жашыл сан */
+  .tab .i { position: relative; }
+  .tab .nb { position: absolute; top: -3px; right: -9px; min-width: 20px; height: 20px; padding: 0 5px;
+             border-radius: 10px; background: #1fbf5b; color: #fff; border: 2px solid #fff; font-size: 11px;
+             font-weight: 900; line-height: 16px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .tab .nb[hidden] { display: none; }
+  .tab .nb.me { animation: nbPulse 1.4s ease-in-out infinite; }
+  @keyframes nbPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(31,191,91,.7); } 50% { box-shadow: 0 0 0 7px rgba(31,191,91,0); } }
+  @media (prefers-reduced-motion: reduce) { .tab .nb.me { animation: none; } }
   /* v205: ылдыйкы менюда 3D сүрөттөр */
   /* v209: иконкалар чоңураак */
   .tab .i img.ni { width: 42px; height: 42px; display: block; object-fit: contain;
@@ -971,7 +980,7 @@
 
   {# v219: Кабарлардын ордуна — Картадан издөө #}
   <a class="tab {{ 'on' if request.path == '/map' else '' }}" href="/map?lang={{ lang }}">
-    <span class="i"><img class="ni" src="/static/p_h_map.webp?v=1" alt="" width="30" height="30"></span>{{ t('Картадан', 'Карта') }}
+    <span class="i"><img class="ni" src="/static/p_h_map.webp?v=1" alt="" width="30" height="30"><span class="nb" id="navLive" hidden></span></span>{{ t('Онлайн', 'Онлайн') }}{# v238 #}
   </a>
 
   <a class="tab add {{ 'on' if request.path == '/post' else '' }}" href="/post?lang={{ lang }}">
@@ -1179,5 +1188,20 @@
   })();
 </script>
 
+<script>
+  /* v238: менюдагы «Онлайн» — азыр канча айдоочу онлайн */
+  (function () {
+    var el = document.getElementById('navLive');
+    if (!el || !window.fetch) return;
+    fetch('/online/count', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.n) return;
+        el.textContent = j.n > 99 ? '99+' : j.n;
+        el.classList.toggle('me', !!j.me);
+        el.hidden = false;
+      }).catch(function () {});
+  })();
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ t('Картадан көрүү', 'Смотреть на карте') }} — Такси ТАП! Регион{% endblock %}
+{% block title %}{{ t('Онлайн карта', 'Онлайн карта') }} — Такси ТАП! Регион{% endblock %}
 
 {% block content %}
 {# v214: «Картадан» — активдүү жарыялар картада.
@@ -134,6 +134,7 @@
   .mp-op.on b { color: #16161a; }
   /* v237: онлайн айдоочулар — симуляциядагыдай */
   .mp-op em { font-style: normal; color: #128a40; font-weight: 900; margin-left: 2px; }
+  .mp-op.sm { padding: 3px; }      /* v238: орун жок — сан гана */
   .mp-op.on em { color: #7be3a3; }
   .mp-stat { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
   .mp-stat span { background: #e7f8ee; color: #128a40; font-weight: 800; font-size: 13.5px; padding: 6px 12px;
@@ -151,7 +152,7 @@
 
 <div class="mp-head">
   <img src="/static/p_h_map.webp?v=1" alt="">
-  <h1>{{ t('Картадан көрүү', 'Смотреть на карте') }}</h1>{# v231 #}
+  <h1>{{ t('Онлайн карта', 'Онлайн карта') }}</h1>{# v231, v238 #}
 </div>
 
 <div class="mp-role" id="mpRole">
@@ -356,13 +357,21 @@
   }
   function oblLabel(n) { return n + ' ' + (F === 'to' ? T.oblTo : F === 'from' ? T.oblFrom : T.obl); }
   function drawObl() {
-    ONAMES.forEach(function (n) {
+    // v238: көбү бар облус биринчи тартылат; тийишип калса — аты жашырылып, сан гана калат
+    var boxes = [];
+    ONAMES.map(function (n) {
       var xs = DATA.filter(function (x) { return passCat(x) && okey(x.obl) === n; });   // v237
-      var c = xs.length, lv = xs.filter(function (x) { return x.live; }).length;
+      return { n: n, c: xs.length, lv: xs.filter(function (x) { return x.live; }).length };
+    }).sort(function (a, b) { return b.c - a.c || b.lv - a.lv; }).forEach(function (o) {
+      var p = map.latLngToContainerPoint(OLAB[o.n]);
+      var w = o.n.length * 7.6 + 44 + (o.lv ? 30 : 0);
+      var bx = [p.x - w / 2 - 3, p.y - 18, p.x + w / 2 + 3, p.y + 18];
+      var full = !boxes.some(function (a) { return bx[0] < a[2] && bx[2] > a[0] && bx[1] < a[3] && bx[3] > a[1]; });
+      boxes.push(full ? bx : [p.x - 16, p.y - 16, p.x + 16, p.y + 16]);
       var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
-        html: '<div class="mp-op' + (c ? '' : ' z') + '"><b>' + c + '</b>' + esc(n)
-              + (lv ? '<em>● ' + lv + '</em>' : '') + '</div>' });
-      L.marker(OLAB[n], { icon: ic }).on('click', function () { selObl(n); }).addTo(layer);
+        html: '<div class="mp-op' + (o.c ? '' : ' z') + (full ? '' : ' sm') + '" title="' + esc(o.n) + '"><b>' + o.c + '</b>'
+              + (full ? esc(o.n) + (o.lv ? '<em>● ' + o.lv + '</em>' : '') : '') + '</div>' });
+      L.marker(OLAB[o.n], { icon: ic, zIndexOffset: o.c * 10 }).on('click', function () { selObl(o.n); }).addTo(layer);
     });
   }
   // v236: бир катар — Кыргызстанда облустар, облуста анын райондору
