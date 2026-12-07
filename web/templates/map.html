@@ -231,6 +231,7 @@
   .mp-now.z { opacity: .75; }
   .mp-nowb { display: inline-flex; align-items: center; gap: 5px; background: #e7f8ee; color: #128a40;
              font-weight: 800; font-size: 12.5px; padding: 4px 9px; border-radius: 999px; margin-bottom: 8px; }
+  .mp-flip .fi { width: 32px; height: 32px; object-fit: contain; flex: 0 0 auto; margin: -4px 0; }   /* v251 */
   /* v248: баскычтардын түсү — капкара эмес */
   .mp-call { background: linear-gradient(135deg, #ffd84a, #ffc61a); color: #16161a;
              box-shadow: 0 3px 10px rgba(255,183,3,.35); }
@@ -825,7 +826,8 @@
     var n = DATA.filter(pass).length;
     document.getElementById('mpPanel').hidden = VIEW !== 'list';
     document.getElementById('mpFlip').innerHTML = VIEW === 'list'
-      ? '🗺 ' + esc(T.vMap) : '📋 ' + esc(T.vList) + ' <i>' + n + '</i>';
+      ? '<img class="fi" src="/static/p_h_map.webp?v=1" alt="">' + esc(T.vMap)
+      : '<img class="fi" src="/static/p_ic_id.webp?v=1" alt="">' + esc(T.vList) + ' <i>' + n + '</i>';   // v251
     var pop = document.getElementById('mpPop');
     pop.hidden = VIEW !== 'map' || !PICK;
     pop.innerHTML = PICK ? '<div style="position:relative"><button type="button" class="mp-x" data-x="1" aria-label="✕">✕</button>'
