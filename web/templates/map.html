@@ -213,6 +213,24 @@
   .mp-flip:active { transform: translateX(-50%) scale(.96); }
   .mp-flip i { font-style: normal; background: #ffc61a; color: #16161a; border-radius: 999px; padding: 1px 9px;
                font-size: 13.5px; }
+  /* v249: «Азыр жөнөйт» которгучу */
+  .mp-now { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 16px;
+            background: var(--card, #fff); color: var(--ink, #16161a); font: inherit; font-weight: 900;
+            font-size: 15.5px; padding: 8px 12px; min-height: 46px; cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,.15); text-align: left; }
+  .mp-now .t { flex: 1; }
+  .mp-now .k { background: #e7f8ee; color: #128a40; border-radius: 999px; padding: 1px 10px; font-size: 14px; }
+  .mp-now .sw { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #dcdce1;
+                flex: 0 0 auto; transition: background .2s; }
+  .mp-now .sw i { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%;
+                  background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.25); transition: transform .2s; }
+  .mp-now.on { background: #e7f8ee; box-shadow: 0 0 0 2px #1fbf5b, 0 3px 10px rgba(0,0,0,.15); }
+  .mp-now.on .sw { background: #1fbf5b; }
+  .mp-now.on .sw i { transform: translateX(18px); }
+  .mp-now.on .k { background: #1fbf5b; color: #fff; }
+  .mp-now.z { opacity: .75; }
+  .mp-nowb { display: inline-flex; align-items: center; gap: 5px; background: #e7f8ee; color: #128a40;
+             font-weight: 800; font-size: 12.5px; padding: 4px 9px; border-radius: 999px; margin-bottom: 8px; }
   /* v248: баскычтардын түсү — капкара эмес */
   .mp-call { background: linear-gradient(135deg, #ffd84a, #ffc61a); color: #16161a;
              box-shadow: 0 3px 10px rgba(255,183,3,.35); }
@@ -251,6 +269,10 @@
       <button type="button" data-f="to"><img class="ci" src="/static/p_ph_bish.webp?v=1" alt=""><span class="nm">{{ t('Бишкекке бараткандар', 'Едут в Бишкек') }}</span> <span class="c"></span></button>
       <button type="button" data-f="from"><img class="ci" src="/static/p_ph_bish.webp?v=1" alt=""><span class="nm">{{ t('Бишкектен кайткандар', 'Едут из Бишкека') }}</span> <span class="c"></span></button>{# v245, v247 #}
     </div>
+    <button type="button" class="mp-now" id="mpNow" aria-pressed="false">{# v249 #}
+      <span class="sw"><i></i></span><span class="t">🟢 {{ t('Азыр жөнөйт', 'Выезжают сейчас') }}</span>
+      <span class="k" id="mpNowN">0</span>
+    </button>
   </div>
 
   <div class="mp-wrap" id="mpWrap">
@@ -295,6 +317,7 @@
     lnow: {{ t('азыр жаңыланды', 'обновлено сейчас')|tojson }},
     lago: {{ t('мүн мурун жаңыланды', 'мин назад обновлено')|tojson }},
     lon: {{ t('онлайн', 'на линии')|tojson }},
+    nowB: {{ t('Азыр жөнөйт', 'Выезжает сейчас')|tojson }},   /* v249 */
     vMap: {{ t('Карта', 'Карта')|tojson }}, vList: {{ t('Тизме', 'Список')|tojson }},   /* v244 */
     sOn: {{ t('онлайн айдоочу', 'водителей на линии')|tojson }}, sObl: {{ t('облуста', 'в областях')|tojson }},   /* v237 */
     kg: {{ t('Кыргызстан', 'Кыргызстан')|tojson }}, obls: {{ t('Облустар', 'Области')|tojson }},
@@ -563,7 +586,11 @@
   }
   var A = '';     // v217: аэропорттун ички багыты (manas_to ...)
   function pass(x) { return passCat(x) && (!OBL || okey(x.obl) === OBL) && (!CITY || dkOf(x) === CITY); }    // v235, v236
+  var NOW = false;      // v249: «Азыр жөнөйт»
+  try { var _q = new URLSearchParams(location.search); NOW = _q.get('now') === '1';
+        if (_q.get('role') === 'passenger') ROLE = 'passenger'; } catch (e) {}
   function passCat(x) {
+    if (NOW && !x.now) return false;
     if (F === 'all') return true;
     if (x.cat !== F) return false;
     return F !== 'air' || !A || x.air === A;
@@ -572,8 +599,14 @@
     document.querySelectorAll('#mpChips button').forEach(function (b) {
       var f = b.dataset.f;
       b.querySelector('.c').textContent =
-        DATA.filter(function (x) { return f === 'all' || x.cat === f; }).length;
+        DATA.filter(function (x) { return (f === 'all' || x.cat === f) && (!NOW || x.now); }).length;
     });
+    // v249: «Азыр жөнөйт» саны (тандалган багыт боюнча)
+    var nn = DATA.filter(function (x) { return x.now && (F === 'all' || x.cat === F); }).length;
+    var nb = document.getElementById('mpNow');
+    document.getElementById('mpNowN').textContent = nn;
+    nb.classList.toggle('on', NOW); nb.classList.toggle('z', !nn && !NOW);
+    nb.setAttribute('aria-pressed', NOW ? 'true' : 'false');
     document.querySelectorAll('#mpAir button').forEach(function (b) {
       b.querySelector('.c').textContent =
         DATA.filter(function (x) { return x.air === b.dataset.a; }).length;
@@ -745,10 +778,11 @@
     var pic = ROLE === 'driver' ? '/static/r_car.webp' : '/static/r_bag.webp';
     var more = '/route?from=' + encodeURIComponent(x.from) + '&to=' + encodeURIComponent(x.to)
              + '&lang=' + LANG + (ROLE === 'passenger' ? '&role=passenger' : '');
+    var nowb = (!x.live && x.now) ? '<div class="mp-nowb">⚡ ' + esc(T.nowB) + '</div>' : '';   // v249
     var badge = x.live ? '<div class="mp-badge">' + T.live + ' · ' + (x.live_ago < 90 ? T.lnow
       : Math.round(x.live_ago / 60) + ' ' + T.lago) + '</div>' : '';    // v233
     return '<div class="mp-card' + (x.live ? ' mp-live' : '') + (x.vip ? ' mp-vip' : '') + (PICK && PICK.id === x.id ? ' mp-on' : '') + '" data-id="' + x.id + '">'
-      + badge + '<div class="mp-r1"><img src="' + pic + '" alt=""><div><h3>' + esc(who) + '</h3>'
+      + badge + nowb + '<div class="mp-r1"><img src="' + pic + '" alt=""><div><h3>' + esc(who) + '</h3>'
       + '<div class="m">' + esc(meta) + '</div></div></div>'
       + '<div class="mp-route">' + esc(x.from) + '<i>→</i>' + esc(x.to) + '</div>'
       + '<div class="mp-r3">'
@@ -890,6 +924,12 @@
       })
       .catch(function () { document.getElementById('mpList').innerHTML = '<div class="mp-empty">' + T.err + '</div>'; });
   }
+  // v249: «Азыр жөнөйт» которгучу; роль URL'дан келсе — баскычын да тандайбыз
+  document.getElementById('mpNow').addEventListener('click', function () {
+    NOW = !NOW; SEL = null; PICK = null; render();
+  });
+  if (ROLE === 'passenger') document.querySelectorAll('#mpRole button').forEach(function (x) {
+    x.classList.toggle('on', x.dataset.r === 'passenger'); });
   load();
 })();
 </script>

@@ -1004,6 +1004,7 @@ def index():
         return "/?" + "&".join(parts)
 
     html = render_template("index.html",
+                           now_n=_now_count(role),     # v249
                            routes=sel,
                            role=role,                  # v166
                            role_n=role_counts(),       # v166
@@ -1189,6 +1190,33 @@ def map_page():
     return _with_lang(make_response(html))
 
 
+# v249: «Азыр жөнөйт» — онлайн, «Азыр» деп жазган же бүгүн бир сааттын ичинде чыгат
+def _is_now(p, live=None):
+    if live:
+        return True
+    lab = _date_label(p.get("date_text"), p.get("created_at"), "ky") or ""
+    if not lab.startswith("Бүгүн"):
+        return False
+    tt = str(p.get("time_text") or "").strip().lower()
+    if tt in ("азыр", "сейчас"):
+        return True
+    mm = re.match(r"^(\d{1,2})[:.](\d{2})$", tt)
+    if not mm:
+        return False
+    now = datetime.utcnow() + timedelta(hours=6)
+    diff = int(mm.group(1)) * 60 + int(mm.group(2)) - (now.hour * 60 + now.minute)
+    return -30 <= diff <= 60
+
+
+def _now_count(role):
+    try:
+        live = _live_rows() if role == "driver" else {}
+        return sum(1 for p in posts.search_posts(role)[:400] if _is_now(p, live.get(p.get("id"))))
+    except Exception as e:
+        print("[web] азыр жөнөйт:", e)
+        return 0
+
+
 @app.route("/map/data")
 def map_data():
     role = "passenger" if request.args.get("role") == "passenger" else "driver"
@@ -1221,6 +1249,7 @@ def map_data():
             "hd": lv.get("hd") if lv else None,            # v234
             "obl": _oblast_of(p),                          # v235
             "dk": city_key(_other_city(p)),                # v236: районунун ачкычы
+            "now": _is_now(p, lv),                         # v249
         })
     items.sort(key=lambda x: not x["live"])      # v233: онлайндар башында
     resp = jsonify(items=items, counts=role_counts())
