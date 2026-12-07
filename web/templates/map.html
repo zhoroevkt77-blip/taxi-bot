@@ -161,45 +161,89 @@
   .mp-lx.s1 .mp-tx::before { display: none; }
   .mp-lx.on .mp-tx::before { inset: -8%; background: rgba(22,22,26,.2); box-shadow: 0 0 0 3px #16161a; }
   .mp-lx.on .mp-nm { background: #16161a; color: #ffc61a; }
+  /* v244: бүт экран */
+  body.mp-lock { overflow: hidden; }
+  .mp-app { position: fixed; left: 0; right: 0; top: 0; bottom: 84px; max-width: 640px; margin: 0 auto;
+            z-index: 15; background: var(--bg, #f6f6f4); overflow: hidden; }
+  .mp-top { position: absolute; z-index: 900; left: 0; right: 0; top: 0;
+            padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0; display: grid; gap: 8px; pointer-events: none; }
+  .mp-top > * { pointer-events: auto; }
+  .mp-app .mp-role { margin: 0; box-shadow: 0 3px 12px rgba(0,0,0,.15); }
+  .mp-app .mp-role button { font-size: 15px; font-weight: 900; }
+  .mp-app #mpChips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .mp-app #mpChips button { display: flex; flex-direction: column; align-items: center; justify-content: center;
+                            gap: 0; font-size: 14px; font-weight: 900; line-height: 1.15; padding: 7px 4px;
+                            min-height: 52px; border-radius: 14px; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+  .mp-app #mpChips button .c { font-size: 15px; margin: 0; }
+  .mp-app #mpChips button.on { background: #16161a; color: #ffc61a; }
+  .mp-app #mpChips button.on .c { color: #fff; opacity: 1; }
+  .mp-wrap { position: absolute; inset: 0; }
+  .mp-app #mpMap { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto;
+                   min-height: 0; max-height: none; border-radius: 0; box-shadow: none; }
+  .mp-app .mp-back { top: calc(var(--mpTopH, 130px) + 8px); right: 12px; }
+  .mp-float { position: absolute; z-index: 800; left: 12px; bottom: 84px; display: grid; gap: 6px;
+              justify-items: start; }
+  .mp-app .mp-stat { margin: 0; }
+  .mp-app .mp-stat span { box-shadow: 0 2px 8px rgba(0,0,0,.18); background: #1fbf5b; color: #fff; }
+  .mp-app .mp-golive { display: inline-flex; margin: 0; padding: 9px 13px; font-size: 13.5px; border-radius: 999px;
+                       background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+  .mp-app .mp-golive[hidden] { display: none; }
+  .mp-app .leaflet-bottom.leaflet-right { margin-bottom: 70px; }
+  .mp-panel { position: absolute; inset: 0; z-index: 850; overflow-y: auto; -webkit-overflow-scrolling: touch;
+              background: var(--bg, #f6f6f4); padding: calc(var(--mpTopH, 130px) + 8px) 14px 96px; }
+  .mp-panel[hidden] { display: none; }
+  .mp-app .mp-obl { margin-top: 0; }
+  .mp-pop { position: absolute; z-index: 950; left: 10px; right: 10px; bottom: 80px; max-height: 60%;
+            overflow-y: auto; }
+  .mp-pop[hidden] { display: none; }
+  .mp-pop .mp-card { margin: 0; box-shadow: 0 0 0 2px #1fbf5b inset, 0 10px 28px rgba(0,0,0,.3); }
+  .mp-pop .mp-x { position: absolute; right: 10px; top: 10px; z-index: 2; width: 36px; height: 36px; border: 0;
+                  border-radius: 50%; background: #f0f0f3; color: #16161a; font: inherit; font-weight: 900;
+                  font-size: 15px; cursor: pointer; }
+  .mp-flip { position: absolute; z-index: 960; left: 50%; bottom: 16px; transform: translateX(-50%); border: 0;
+             border-radius: 999px; background: #16161a; color: #fff; font: inherit; font-weight: 900; font-size: 16px;
+             padding: 13px 22px; min-height: 52px; box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer;
+             white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .mp-flip:active { transform: translateX(-50%) scale(.96); }
+  .mp-flip i { font-style: normal; background: #ffc61a; color: #16161a; border-radius: 999px; padding: 1px 9px;
+               font-size: 13.5px; }
 </style>
 
-<div class="mp-head">
-  <img src="/static/p_h_map.webp?v=1" alt="">
-  <h1>{{ t('Онлайн карта', 'Онлайн карта') }}</h1>{# v231, v238 #}
+{# v244: бүт экран — карта же тизме #}
+<div class="mp-app" id="mpApp">
+  <div class="mp-top" id="mpTop">
+    <div class="mp-role" id="mpRole">
+      <button type="button" data-r="driver" class="on">🚕 {{ t('Айдоочулар', 'Водители') }} <span class="n" id="nD"></span></button>
+      <button type="button" data-r="passenger">🧳 {{ t('Жүргүнчүлөр', 'Пассажиры') }} <span class="n" id="nP"></span></button>
+    </div>
+    <div class="mp-chips" id="mpChips">
+      <button type="button" data-f="all" class="on">{{ t('Баары', 'Все') }} <span class="c"></span></button>
+      <button type="button" data-f="to">{{ t('Бишкекке', 'В Бишкек') }} <span class="c"></span></button>
+      <button type="button" data-f="from">{{ t('Бишкектен', 'Из Бишкека') }} <span class="c"></span></button>
+    </div>
+  </div>
+
+  <div class="mp-wrap" id="mpWrap">
+    <div id="mpMap" aria-label="{{ t('Онлайн карта', 'Онлайн карта') }}"></div>
+    <button type="button" class="mp-back" id="mpBack" hidden>← {{ t('Кыргызстан', 'Кыргызстан') }}</button>
+    <div class="mp-float">
+      <div class="mp-stat" id="mpStat" hidden></div>
+      <a class="mp-golive" id="mpGoLive" href="/online?lang={{ lang }}">🟢 {{ t('Онлайн болуу', 'На линию') }}</a>
+    </div>
+  </div>
+
+  <div class="mp-panel" id="mpPanel" hidden>
+    <div class="mp-air" id="mpAir" hidden></div>
+    <div class="mp-chips mp-obl" id="mpObl"></div>
+    <div class="mp-lh"><h2 id="mpTitle"></h2><small id="mpCount"></small></div>
+    <div class="mp-list" id="mpList"><div class="mp-empty">{{ t('Жүктөлүп жатат…', 'Загрузка…') }}</div></div>
+    <p class="mp-note">{{ t('Сары тегерек — ошол жерден чыгып жаткан жарыялардын саны. Сары такси — азыр онлайн айдоочу.',
+                            'Жёлтый круг — сколько объявлений из этого места. Жёлтое такси — водитель на линии.') }}</p>
+  </div>
+
+  <div class="mp-pop" id="mpPop" hidden></div>
+  <button type="button" class="mp-flip" id="mpFlip"></button>
 </div>
-
-<div class="mp-role" id="mpRole">
-  <button type="button" data-r="driver" class="on">🚕 {{ t('Айдоочулар', 'Водители') }} <span class="n" id="nD"></span></button>
-  <button type="button" data-r="passenger">🧳 {{ t('Жүргүнчүлөр', 'Пассажиры') }} <span class="n" id="nP"></span></button>
-</div>
-
-<div class="mp-stat" id="mpStat" hidden></div>{# v237 #}
-<div class="mp-wrap">{# v235 #}
-<div id="mpMap" aria-label="{{ t('Карта', 'Карта') }}"></div>
-<button type="button" class="mp-back" id="mpBack" hidden>← {{ t('Кыргызстан', 'Кыргызстан') }}</button>
-</div>
-
-{# v233: айдоочулар үчүн — онлайн болуу #}
-<a class="mp-golive" id="mpGoLive" href="/online?lang={{ lang }}">
-  <span>🟢&nbsp;{{ t('Айдоочусузбу?', 'Вы водитель?') }}<small>{{ t('Онлайн болуп, картада көрүнүңүз', 'Выйдите на линию и будьте на карте') }}</small></span>
-  <span class="mp-gob">{{ t('Онлайн болуу', 'На линию') }}</span>
-</a>
-
-{# v217: Башкы беттегидей толук аталыштар; сандар JS менен #}
-<div class="mp-chips" id="mpChips">
-  <button type="button" data-f="all" class="on">{{ t('Баары', 'Все') }} <span class="c"></span></button>
-  <button type="button" data-f="to">{{ t('Бишкекке бараткандар', 'В Бишкек') }} <span class="c"></span></button>
-  <button type="button" data-f="from">{{ t('Бишкектен кайткандар', 'Из Бишкека') }} <span class="c"></span></button>
-</div>
-{# v230: аэропорттор алынды #}
-<div class="mp-air" id="mpAir" hidden></div>
-<div class="mp-chips mp-obl" id="mpObl"></div>{# v235: облустар #}
-
-<div class="mp-lh"><h2 id="mpTitle"></h2><small id="mpCount"></small></div>
-<div class="mp-list" id="mpList"><div class="mp-empty">{{ t('Жүктөлүп жатат…', 'Загрузка…') }}</div></div>
-<p class="mp-note">{{ t('Сары тегерек — ошол жерден чыгып жаткан жарыялардын саны. Тегеректи басыңыз.',
-                        'Жёлтый круг — сколько объявлений из этого места. Нажмите на круг.') }}
-  {{ t('Сары такси — азыр онлайн айдоочу: ал турган жерде, бараткан жагын карап.', 'Жёлтое такси — водитель на линии: там, где он сейчас, по направлению движения.') }}</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -221,6 +265,7 @@
     lnow: {{ t('азыр жаңыланды', 'обновлено сейчас')|tojson }},
     lago: {{ t('мүн мурун жаңыланды', 'мин назад обновлено')|tojson }},
     lon: {{ t('онлайн', 'на линии')|tojson }},
+    vMap: {{ t('Карта', 'Карта')|tojson }}, vList: {{ t('Тизме', 'Список')|tojson }},   /* v244 */
     sOn: {{ t('онлайн айдоочу', 'водителей на линии')|tojson }}, sObl: {{ t('облуста', 'в областях')|tojson }},   /* v237 */
     kg: {{ t('Кыргызстан', 'Кыргызстан')|tojson }}, obls: {{ t('Облустар', 'Области')|tojson }},
     all: {{ t('Баары', 'Все')|tojson }}, other: {{ t('Башка жерлер', 'Другие места')|tojson }},   /* v236 */
@@ -231,16 +276,29 @@
 
   // v215: Кыргызстан толук көрүнөт; андан кичирейтүүгө жана
   // четке сүйрөп кетүүгө болбойт.
+  // v244: бет бир экран — ылдыйкы меню менен үстүнкү баскычтардын бийиктигин өлчөйбүз
+  var APP = document.getElementById('mpApp'), VIEW = 'map';
+  document.body.classList.add('mp-lock');
+  function TOPH() { return document.getElementById('mpTop').offsetHeight; }
+  function sizeUi() {
+    var tb = document.querySelector('.tabbar');
+    APP.style.bottom = (tb ? tb.offsetHeight : 84) + 'px';
+    APP.style.setProperty('--mpTopH', TOPH() + 'px');
+    if (window.map && map.invalidateSize) map.invalidateSize();
+  }
+  sizeUi();
   var KG = L.latLngBounds([[39.17, 69.25], [43.27, 80.29]]);
-  var map = L.map('mpMap', { zoomControl: true, scrollWheelZoom: false,
+  var map = window.map = L.map('mpMap', { zoomControl: false, scrollWheelZoom: true,   /* v244 */
                              zoomSnap: 0.1, zoomDelta: 0.5,
                              maxBounds: KG.pad(0.06), maxBoundsViscosity: 1.0 });
   function fitKG() {
     map.setMinZoom(0);
-    map.fitBounds(KG, { padding: [4, 4], animate: false });
+    map.fitBounds(KG, { paddingTopLeft: [4, TOPH() + 4], paddingBottomRight: [4, 76], animate: false });  // v244
     map.setMinZoom(map.getZoom());
   }
+  L.control.zoom({ position: 'bottomright' }).addTo(map);      // v244
   fitKG();
+  window.addEventListener('resize', function () { sizeUi(); });
   // v216: Кыргызстандын чек арасы; сырты бир аз күңүрттөлөт
   fetch('/static/kg_border.json?v=1').then(function (r) { return r.json(); })
     .then(function (rings) {
@@ -312,18 +370,17 @@
     OBL = n || null; CITY = null; SEL = null; PICK = null;
     backText();
     oblStyle();
-    if (OBL) map.fitBounds(OBLP[OBL].getBounds(), { padding: [16, 16], animate: true });
+    if (OBL) map.fitBounds(OBLP[OBL].getBounds(), { paddingTopLeft: [16, TOPH() + 16], paddingBottomRight: [16, 90], animate: true });
     else fitKG();
     render();
     var row = document.getElementById('mpObl'); if (row) row.scrollLeft = 0;
-    if (OBL) document.getElementById('mpMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   function selCity(k) {
     CITY = k || null; SEL = null; PICK = null;
     backText();
     var d = dlist().filter(function (d) { return d[1] === CITY; })[0];
     if (d) map.setView([d[2], d[3]], Math.max(map.getZoom(), 10.5), { animate: true });
-    else if (!CITY && OBL) map.fitBounds(OBLP[OBL].getBounds(), { padding: [16, 16], animate: true });
+    else if (!CITY && OBL) map.fitBounds(OBLP[OBL].getBounds(), { paddingTopLeft: [16, TOPH() + 16], paddingBottomRight: [16, 90], animate: true });
     render();
   }
   document.getElementById('mpBack').addEventListener('click', function () {
@@ -638,7 +695,44 @@
     L1.innerHTML = items.slice(0, 60).map(card).join('');
   }
 
-  function render() { counts(); drawOblChips(); drawMap(); drawRoute(); drawList(); }
+  function render() { counts(); drawOblChips(); drawMap(); drawRoute(); drawList(); viewUi(); }
+
+  // v244: «Тизме» ↔ «Карта»
+  function setView(v) {
+    VIEW = v;
+    if (v === 'map') { SEL = null; }
+    viewUi();
+    if (v === 'map') setTimeout(function () { map.invalidateSize(); }, 30);
+    else document.getElementById('mpPanel').scrollTop = 0;
+  }
+  function viewUi() {
+    if (SEL && VIEW === 'map') { VIEW = 'list'; document.getElementById('mpPanel').scrollTop = 0; }  // шаарды басса — тизме
+    var n = DATA.filter(pass).length;
+    document.getElementById('mpPanel').hidden = VIEW !== 'list';
+    document.getElementById('mpFlip').innerHTML = VIEW === 'list'
+      ? '🗺 ' + esc(T.vMap) : '📋 ' + esc(T.vList) + ' <i>' + n + '</i>';
+    var pop = document.getElementById('mpPop');
+    pop.hidden = VIEW !== 'map' || !PICK;
+    pop.innerHTML = PICK ? '<div style="position:relative"><button type="button" class="mp-x" data-x="1" aria-label="✕">✕</button>'
+      + card(PICK) + '</div>' : '';
+  }
+  document.getElementById('mpFlip').addEventListener('click', function () {
+    PICK = null; drawRoute(); drawLive && drawLive();
+    setView(VIEW === 'map' ? 'list' : 'map');
+  });
+  document.getElementById('mpPop').addEventListener('click', function (e) {
+    if (e.target.closest('[data-x]')) { PICK = null; render(); return; }
+    var act = e.target.closest('[data-act]');
+    if (!act || !PICK) return;
+    e.preventDefault();
+    fetch('/phone/' + PICK.id, { method: 'POST' }).then(function (r) {
+      if (r.status === 429) throw new Error('lim');
+      if (!r.ok) throw new Error('gone');
+      return r.json();
+    }).then(function (j) {
+      location.href = act.dataset.act === 'wa' ? j.wa : j.tel;
+    }).catch(function (er) { alert(er.message === 'lim' ? T.lim : T.gone); });
+  });
 
   document.getElementById('mpList').addEventListener('click', function (e) {
     var c = e.target.closest('.mp-card'); if (!c) return;
@@ -658,7 +752,7 @@
     if (e.target.closest('a')) return;
     PICK = PICK && PICK.id === id ? null : x;
     render();
-    if (PICK) document.getElementById('mpMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (PICK) setView('map');        // v244: тизмеден тандаса — картада жолу
   });
 
   document.querySelectorAll('#mpChips button').forEach(function (b) {
@@ -697,7 +791,7 @@
         if (!j || ROLE !== 'driver') return;
         DATA = j.items || [];
         if (PICK) PICK = DATA.filter(function (d) { return d.id === PICK.id; })[0] || null;
-        counts(); drawOblChips(); drawMap(); drawList();
+        counts(); drawOblChips(); drawMap(); drawList(); viewUi();
       }).catch(function () {});
   }, 15000);     // v237: 30 → 15 сек
 
