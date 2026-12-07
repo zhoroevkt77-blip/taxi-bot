@@ -104,6 +104,22 @@
   .mp-golive .mp-gob { flex: 0 0 auto; background: #1fbf5b; color: #fff; border-radius: 12px; padding: 10px 13px;
                        white-space: nowrap; font-size: 14px; }
   .mp-golive[hidden] { display: none; }
+  /* v235: облустар */
+  .mp-wrap { position: relative; }
+  .mp-back { position: absolute; right: 10px; top: 10px; z-index: 800; border: 0; border-radius: 12px;
+             background: #fff; color: #16161a; font: inherit; font-weight: 800; font-size: 13.5px;
+             padding: 8px 12px; min-height: 40px; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
+  .mp-back[hidden] { display: none; }
+  .mp-op { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: inline-flex;
+           align-items: center; gap: 5px; background: #fff; color: #16161a; border-radius: 999px;
+           padding: 3px 10px 3px 3px; box-shadow: 0 1px 6px rgba(0,0,0,.28); font-weight: 800; font-size: 12px;
+           line-height: 1; white-space: nowrap; cursor: pointer; }
+  .mp-op b { min-width: 26px; height: 26px; padding: 0 4px; border-radius: 13px; background: #ffc61a;
+             border: 2px solid #16161a; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+  .mp-op.z { opacity: .8; }
+  .mp-op.z b { background: #fff; border-color: #b9b2a3; color: #8a8478; }
+  .mp-obl button.on { background: linear-gradient(135deg, #ffd84a, #ffc61a); }
+  .mp-obl button.z { opacity: .55; }
 </style>
 
 <div class="mp-head">
@@ -116,7 +132,10 @@
   <button type="button" data-r="passenger">🧳 {{ t('Жүргүнчүлөр', 'Пассажиры') }} <span class="n" id="nP"></span></button>
 </div>
 
+<div class="mp-wrap">{# v235 #}
 <div id="mpMap" aria-label="{{ t('Карта', 'Карта') }}"></div>
+<button type="button" class="mp-back" id="mpBack" hidden>← {{ t('Кыргызстан', 'Кыргызстан') }}</button>
+</div>
 
 {# v233: айдоочулар үчүн — онлайн болуу #}
 <a class="mp-golive" id="mpGoLive" href="/online?lang={{ lang }}">
@@ -132,6 +151,7 @@
 </div>
 {# v230: аэропорттор алынды #}
 <div class="mp-air" id="mpAir" hidden></div>
+<div class="mp-chips mp-obl" id="mpObl"></div>{# v235: облустар #}
 
 <div class="mp-lh"><h2 id="mpTitle"></h2><small id="mpCount"></small></div>
 <div class="mp-list" id="mpList"><div class="mp-empty">{{ t('Жүктөлүп жатат…', 'Загрузка…') }}</div></div>
@@ -158,7 +178,9 @@
     live: {{ t('Онлайн', 'На линии')|tojson }}, lmin: {{ t('мүн', 'мин')|tojson }},
     lnow: {{ t('азыр жаңыланды', 'обновлено сейчас')|tojson }},
     lago: {{ t('мүн мурун жаңыланды', 'мин назад обновлено')|tojson }},
-    lon: {{ t('онлайн', 'на линии')|tojson }}
+    lon: {{ t('онлайн', 'на линии')|tojson }},
+    obl: {{ t('облусу', 'обл.')|tojson }}, allObl: {{ t('Бүт Кыргызстан', 'Весь Кыргызстан')|tojson }}, oblTo: {{ t('облусунан', 'обл. → Бишкек')|tojson }},
+    oblFrom: {{ t('облусуна', 'Бишкек → обл.')|tojson }}
   };
   var ROLE = 'driver', F = 'all', SEL = null, PICK = null, DATA = [], line = null, dst = null;
 
@@ -194,6 +216,65 @@
               { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   map.attributionControl.setPrefix('');
   var layer = L.layerGroup().addTo(map);
+
+  // v235: облустар — чектери, кыргызча аттары, сандары
+  var OBL = null, OBLP = {};
+  var OLAB = { 'Чүй': [42.55, 74.4], 'Талас': [42.4, 71.9], 'Ысык-Көл': [41.75, 78.5], 'Нарын': [41.25, 75.7],
+               'Жалал-Абад': [41.45, 72.3], 'Ош': [40.0, 73.5], 'Баткен': [39.95, 70.8] };
+  var ONAMES = Object.keys(OLAB);
+  function okey(o) {           // «Жалал-Абад облусу» / «Ош шаары» / «Бишкек шаары» → полигондун аты
+    o = String(o || '');
+    if (/^Бишкек/.test(o)) return 'Чүй';
+    for (var i = 0; i < ONAMES.length; i++) if (o.indexOf(ONAMES[i]) === 0) return ONAMES[i];
+    return '';
+  }
+  var OSTYLE = { color: '#8a8478', weight: 1.4, dashArray: '5 5', fillColor: '#ffc61a', fillOpacity: 0.001 };
+  function oblStyle() {
+    Object.keys(OBLP).forEach(function (n) {
+      OBLP[n].setStyle(!OBL ? OSTYLE : n === OBL
+        ? { color: '#16161a', weight: 2.4, dashArray: null, fillColor: '#ffc61a', fillOpacity: 0.08 }
+        : { color: '#8a8478', weight: 1.2, dashArray: '5 5', fillColor: '#16161a', fillOpacity: 0.07 });
+    });
+  }
+  var OJS = {{ obl_json|safe }};
+  Object.keys(OJS).forEach(function (n) {
+    var ll = OJS[n].map(function (r) { return r.map(function (p) { return [p[1], p[0]]; }); });
+    OBLP[n] = L.polygon(ll, OSTYLE).addTo(map).on('click', function () { if (OBL !== n) selObl(n); });
+  });
+  function selObl(n) {
+    OBL = n || null; SEL = null; PICK = null;
+    document.getElementById('mpBack').hidden = !OBL;
+    oblStyle();
+    if (OBL) map.fitBounds(OBLP[OBL].getBounds(), { padding: [16, 16], animate: true });
+    else fitKG();
+    render();
+    if (OBL) document.getElementById('mpMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.getElementById('mpBack').addEventListener('click', function () { selObl(null); });
+  function oblMode() { return !OBL && map.getZoom() < map.getMinZoom() + 1; }
+  function oblCount(n) {
+    return DATA.filter(function (x) { return passCat(x) && okey(x.obl) === n; }).length;
+  }
+  function oblLabel(n) { return n + ' ' + (F === 'to' ? T.oblTo : F === 'from' ? T.oblFrom : T.obl); }
+  function drawObl() {
+    ONAMES.forEach(function (n) {
+      var c = DATA.filter(function (x) { return passCat(x) && !x.live && okey(x.obl) === n; }).length;
+      var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
+        html: '<div class="mp-op' + (c ? '' : ' z') + '"><b>' + c + '</b>' + esc(n) + '</div>' });
+      L.marker(OLAB[n], { icon: ic }).on('click', function () { selObl(n); }).addTo(layer);
+    });
+  }
+  function drawOblChips() {
+    var all = DATA.filter(passCat).length;
+    document.getElementById('mpObl').innerHTML =
+      '<button type="button" data-o="" class="' + (OBL ? '' : 'on') + '">' + esc(T.allObl) + ' <span class="c">' + all + '</span></button>'
+      + ONAMES.map(function (n) { var c = oblCount(n);
+          return '<button type="button" data-o="' + esc(n) + '" class="' + (OBL === n ? 'on' : '') + (c ? '' : ' z') + '">'
+            + esc(oblLabel(n)) + ' <span class="c">' + c + '</span></button>'; }).join('');
+  }
+  document.getElementById('mpObl').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (b) selObl(b.dataset.o || null);
+  });
   var ready = false;
   map.on('zoomend', function () { if (ready) drawMap(); });
 
@@ -203,7 +284,8 @@
     });
   }
   var A = '';     // v217: аэропорттун ички багыты (manas_to ...)
-  function pass(x) {
+  function pass(x) { return passCat(x) && (!OBL || okey(x.obl) === OBL); }    // v235
+  function passCat(x) {
     if (F === 'all') return true;
     if (x.cat !== F) return false;
     return F !== 'air' || !A || x.air === A;
@@ -274,7 +356,7 @@
   function drawMap() {
     layer.clearLayers();
     var g = groups();
-    clusters(g).forEach(function (c) {
+    if (oblMode()) drawObl(); else clusters(g).forEach(function (c) {      // v235
       var many = c.keys.length > 1, k = c.keys[0];
       // v220: тегерек + шаардын кыска аты (бириккенде «Ош +2»)
       var on = !many && SEL === k;
@@ -352,6 +434,7 @@
 
   function drawList() {
     var g = groups(), items = DATA.filter(pass), title = ROLE === 'driver' ? T.allD : T.allP;
+    if (OBL) title = oblLabel(OBL);       // v235
     if (SEL && g[SEL]) { items = g[SEL].items; title = g[SEL].name + ' ' + T.from; }
     else if (SEL) { SEL = null; }
     document.getElementById('mpTitle').textContent = title;
@@ -363,7 +446,7 @@
     L1.innerHTML = items.slice(0, 60).map(card).join('');
   }
 
-  function render() { counts(); drawMap(); drawRoute(); drawList(); }
+  function render() { counts(); drawOblChips(); drawMap(); drawRoute(); drawList(); }
 
   document.getElementById('mpList').addEventListener('click', function (e) {
     var c = e.target.closest('.mp-card'); if (!c) return;
@@ -420,7 +503,7 @@
         if (!j || ROLE !== 'driver') return;
         DATA = j.items || [];
         if (PICK) PICK = DATA.filter(function (d) { return d.id === PICK.id; })[0] || null;
-        counts(); drawMap(); drawList();
+        counts(); drawOblChips(); drawMap(); drawList();
       }).catch(function () {});
   }, 30000);
 

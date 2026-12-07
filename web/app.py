@@ -1049,9 +1049,17 @@ def _map_coord(city):
     return pickup.city_coord(k) if k else None
 
 
+# v235: облустардын чеги (Natural Earth, жөнөкөйлөтүлгөн)
+try:
+    _KG_OBL = open(os.path.join(os.path.dirname(__file__), "static", "kg_obl.json"), encoding="utf-8").read()
+except Exception as _e:
+    print("[web] kg_obl.json:", _e)
+    _KG_OBL = "{}"
+
+
 @app.route("/map")
 def map_page():
-    html = render_template("map.html", **_base_ctx())
+    html = render_template("map.html", obl_json=_KG_OBL, **_base_ctx())    # v235
     return _with_lang(make_response(html))
 
 
@@ -1085,6 +1093,7 @@ def map_data():
             "live": bool(lv), "live_ago": lv["ago"] if lv else None,
             "live_min": lv["mins"] if lv else None,
             "hd": lv.get("hd") if lv else None,            # v234
+            "obl": _oblast_of(p),                          # v235
         })
     items.sort(key=lambda x: not x["live"])      # v233: онлайндар башында
     resp = jsonify(items=items, counts=role_counts())
