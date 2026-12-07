@@ -656,6 +656,7 @@ def _card(p):
         "is_vip": bool(p.get("is_vip")),
         # Номердин өзү HTML'ге чыкпайт — /phone/<id> аркылуу гана.
         "has_phone": bool(d),
+        "now": _is_now(p),                 # v252: «Азыр жөнөйт» белгиси
         "phone_mask": _mask_phone(d),
     }
 
@@ -1003,9 +1004,11 @@ def index():
         parts = [f"{k}={quote(str(v))}" for k, v in st.items() if v]
         return "/?" + "&".join(parts)
 
+    _NR = _now_routes(role)                               # v252
     html = render_template("index.html",
-                           now_n=_now_count(role),     # v249
-                           routes=sel,
+                           now_n=sum(_NR.values()),    # v249
+                           routes=[dict(r, now=_NR.get((r.get("from_city"), r.get("to_city")), 0))
+                                   for r in sel],      # v252
                            role=role,                  # v166
                            role_n=role_counts(),       # v166
                            cat=cat,
@@ -1208,13 +1211,22 @@ def _is_now(p, live=None):
     return -30 <= diff <= 60
 
 
-def _now_count(role):
+def _now_routes(role):
+    """v252: {(каяктан, каякка): азыр жөнөгөндөрдүн саны}"""
+    out = {}
     try:
         live = _live_rows() if role == "driver" else {}
-        return sum(1 for p in posts.search_posts(role)[:400] if _is_now(p, live.get(p.get("id"))))
+        for p in posts.search_posts(role)[:400]:
+            if _is_now(p, live.get(p.get("id"))):
+                k = (p.get("from_city"), p.get("to_city"))
+                out[k] = out.get(k, 0) + 1
     except Exception as e:
         print("[web] азыр жөнөйт:", e)
-        return 0
+    return out
+
+
+def _now_count(role):
+    return sum(_now_routes(role).values())
 
 
 @app.route("/map/data")

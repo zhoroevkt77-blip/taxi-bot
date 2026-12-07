@@ -133,6 +133,9 @@
   {# v230: «Район/шаар аралык» жана «Аэропорт» алынды #}
 
 </div>
+<style>.route .now-tag { display: inline-flex; align-items: center; gap: 4px; margin: 0; width: max-content; align-self: flex-start;
+  vertical-align: top; background: #e7f8ee; color: #128a40; font-weight: 800; font-size: 13px;
+  padding: 5px 10px; border-radius: 999px; }</style>{# v252 #}
 {# v249: азыр жөнөгөндөр бар болсо гана #}
 {% if now_n %}
 <a class="nowbar" href="/map?now=1{{ '&role=passenger' if role == 'passenger' else '' }}&lang={{ lang }}">
@@ -142,6 +145,9 @@
   <span class="nb-go">{{ t('Картадан көрүү', 'На карте') }} ›</span>
 </a>
 <style>
+  .route .now-tag { display: inline-flex; align-items: center; gap: 4px; margin: 0; width: max-content; align-self: flex-start; vertical-align: top;
+                    background: #e7f8ee; color: #128a40; font-weight: 800; font-size: 13px; padding: 5px 10px;
+                    border-radius: 999px; }                       /* v252 */
   .nowbar { display: flex; align-items: center; gap: 10px; max-width: 616px; margin: 8px auto 2px;
             background: #e7f8ee; border: 2px solid #1fbf5b; border-radius: 16px; padding: 11px 14px;
             color: #0f6b33; font-weight: 900; text-decoration: none; }
@@ -416,6 +422,7 @@
       {% endif %}
     </span>
 
+    {% if r.now %}<span class="now-tag">⚡ {{ t('Азыр жөнөйт', 'Выезжают сейчас') }}{% if r.now > 1 %} · {{ r.now }}{% endif %}</span>{% endif %}{# v252 #}
     <span class="route-main">
       <span class="path">{{ r.from_city }}<span class="arrow">→</span>{{ r.to_city }}</span>
       <span class="count num">{{ r.n }}</span>

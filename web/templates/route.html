@@ -34,6 +34,8 @@
 </div>
 {% endif %}
 
+<style>.now-tag2 { display: inline-flex; align-items: center; gap: 4px; background: #e7f8ee; color: #128a40;
+  font-weight: 800; font-size: 13.5px; padding: 5px 11px; border-radius: 999px; margin: 0 0 8px; }</style>{# v252 #}
 {% for c in cards %}
   <div class="post {{ 'vip' if c.is_vip else '' }}"
        data-id="{{ c.id }}"
@@ -97,6 +99,7 @@
       </a>
     {% endif %}
 
+    {% if c.now %}<div class="now-tag2">⚡ {{ t('Азыр жөнөйт', 'Выезжает сейчас') }}</div>{% endif %}{# v252 #}
     {% if c.is_vip %}
       <div class="vip-tag">
         <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
