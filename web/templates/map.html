@@ -132,6 +132,21 @@
   .mp-dot i { width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 1.5px solid #9a958b; flex: 0 0 auto; }
   .mp-op.on { background: #16161a; color: #ffc61a; }
   .mp-op.on b { color: #16161a; }
+  /* v237: онлайн айдоочулар — симуляциядагыдай */
+  .mp-op em { font-style: normal; color: #128a40; font-weight: 900; margin-left: 2px; }
+  .mp-op.on em { color: #7be3a3; }
+  .mp-stat { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }
+  .mp-stat span { background: #e7f8ee; color: #128a40; font-weight: 800; font-size: 13.5px; padding: 6px 12px;
+                  border-radius: 999px; white-space: nowrap; }
+  .mp-stat span b { font-weight: 900; }
+  .mp-stat[hidden] { display: none; }
+  .mp-lx { position: absolute; left: 0; top: 0; }
+  .mp-lx .mp-tx { position: absolute; transform: translate(-50%, -50%); }
+  .mp-lx .mp-tx::before { inset: 15%; }
+  .mp-lx .mp-nm { position: absolute; left: 16px; top: -30px; background: #1fbf5b; color: #fff; }
+  .mp-lx.s1 .mp-tx::before { display: none; }
+  .mp-lx.on .mp-tx::before { inset: -8%; background: rgba(22,22,26,.2); box-shadow: 0 0 0 3px #16161a; }
+  .mp-lx.on .mp-nm { background: #16161a; color: #ffc61a; }
 </style>
 
 <div class="mp-head">
@@ -144,6 +159,7 @@
   <button type="button" data-r="passenger">🧳 {{ t('Жүргүнчүлөр', 'Пассажиры') }} <span class="n" id="nP"></span></button>
 </div>
 
+<div class="mp-stat" id="mpStat" hidden></div>{# v237 #}
 <div class="mp-wrap">{# v235 #}
 <div id="mpMap" aria-label="{{ t('Карта', 'Карта') }}"></div>
 <button type="button" class="mp-back" id="mpBack" hidden>← {{ t('Кыргызстан', 'Кыргызстан') }}</button>
@@ -191,6 +207,7 @@
     lnow: {{ t('азыр жаңыланды', 'обновлено сейчас')|tojson }},
     lago: {{ t('мүн мурун жаңыланды', 'мин назад обновлено')|tojson }},
     lon: {{ t('онлайн', 'на линии')|tojson }},
+    sOn: {{ t('онлайн айдоочу', 'водителей на линии')|tojson }}, sObl: {{ t('облуста', 'в областях')|tojson }},   /* v237 */
     kg: {{ t('Кыргызстан', 'Кыргызстан')|tojson }}, obls: {{ t('Облустар', 'Области')|tojson }},
     all: {{ t('Баары', 'Все')|tojson }}, other: {{ t('Башка жерлер', 'Другие места')|tojson }},   /* v236 */
     obl: {{ t('облусу', 'обл.')|tojson }}, allObl: {{ t('Бүт Кыргызстан', 'Весь Кыргызстан')|tojson }}, oblTo: {{ t('облусунан', 'обл. → Бишкек')|tojson }},
@@ -300,10 +317,11 @@
   });
   // Облустун ичиндеги райондор: жакындары бир тегерекке («Манас +2»)
   function drawDist() {
-    var box = [], cnt = {};
+    var box = [], cnt = {}, lcnt = {};
     DATA.forEach(function (x) {
-      if (!passCat(x) || x.live || okey(x.obl) !== OBL) return;
+      if (!passCat(x) || okey(x.obl) !== OBL) return;        // v237: онлайндар да саналат
       var k = dkOf(x); cnt[k] = (cnt[k] || 0) + 1;
+      if (x.live) lcnt[k] = (lcnt[k] || 0) + 1;
     });
     var pts = dlist().map(function (d) {
       return { k: d[1], n: cnt[d[1]] || 0, nm: d[0], ll: [d[2], d[3]], p: map.latLngToLayerPoint([d[2], d[3]]) };
@@ -311,13 +329,15 @@
     var groups = [];
     pts.filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).forEach(function (x) {
       var g = groups.filter(function (g) { return Math.abs(g.p.x - x.p.x) < 70 && Math.abs(g.p.y - x.p.y) < 30; })[0];
-      if (g) { g.n += x.n; g.more++; } else groups.push({ k: x.k, n: x.n, nm: x.nm, ll: x.ll, p: x.p, more: 0 });
+      var l = lcnt[x.k] || 0;
+      if (g) { g.n += x.n; g.l += l; g.more++; } else groups.push({ k: x.k, n: x.n, l: l, nm: x.nm, ll: x.ll, p: x.p, more: 0 });
     });
     groups.forEach(function (g) {
       var nm = g.nm.replace(/ району$/, ' р-н').replace(/ шаары$/, '') + (g.more ? ' +' + g.more : '');
       box.push([g.p.x - 20, g.p.y - 16, g.p.x + nm.length * 7.5 + 40, g.p.y + 16]);
       var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
-        html: '<div class="mp-op' + (CITY === g.k ? ' on' : '') + '"><b>' + g.n + '</b>' + esc(nm) + '</div>' });
+        html: '<div class="mp-op' + (CITY === g.k ? ' on' : '') + '"><b>' + g.n + '</b>' + esc(nm)
+              + (g.l ? '<em>● ' + g.l + '</em>' : '') + '</div>' });
       L.marker(g.ll, { icon: ic, zIndexOffset: 500 }).on('click', function () { selCity(g.k); }).addTo(layer);
     });
     if (CITY) return;
@@ -337,9 +357,11 @@
   function oblLabel(n) { return n + ' ' + (F === 'to' ? T.oblTo : F === 'from' ? T.oblFrom : T.obl); }
   function drawObl() {
     ONAMES.forEach(function (n) {
-      var c = DATA.filter(function (x) { return passCat(x) && !x.live && okey(x.obl) === n; }).length;
+      var xs = DATA.filter(function (x) { return passCat(x) && okey(x.obl) === n; });   // v237
+      var c = xs.length, lv = xs.filter(function (x) { return x.live; }).length;
       var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
-        html: '<div class="mp-op' + (c ? '' : ' z') + '"><b>' + c + '</b>' + esc(n) + '</div>' });
+        html: '<div class="mp-op' + (c ? '' : ' z') + '"><b>' + c + '</b>' + esc(n)
+              + (lv ? '<em>● ' + lv + '</em>' : '') + '</div>' });
       L.marker(OLAB[n], { icon: ic }).on('click', function () { selObl(n); }).addTo(layer);
     });
   }
@@ -471,21 +493,73 @@
         })
         .addTo(layer);
     });
-    // v233: онлайн айдоочулар — ар бири өз ордунда, жашыл
-    DATA.filter(function (x) { return x.live && pass(x); }).forEach(function (x) {
-      var on = PICK && PICK.id === x.id;
+    drawLive();      // v237
+  }
+
+  // v237: онлайн таксилер — өзүнчө катмарда; жаңы жерге 1.5 сек ичинде жылып барат.
+  // Кыргызстан толук көрүнгөндө кичинекей, облуста орто, шаарда чоң жана аты менен.
+  var liveLayer = L.layerGroup().addTo(map), LMK = {};
+  function liveLvl() {
+    var z = map.getZoom(), mz = map.getMinZoom();
+    return z >= 10 ? 3 : z >= mz + 1.5 ? 2 : 1;
+  }
+  function glide(mk, to) {
+    var from = mk.getLatLng(), t0 = performance.now();
+    if (Math.abs(from.lat - to[0]) < 1e-6 && Math.abs(from.lng - to[1]) < 1e-6) return;
+    cancelAnimationFrame(mk._raf);
+    var step = function (now) {
+      var k = Math.min(1, (now - t0) / 1500), e = k * (2 - k);
+      mk.setLatLng([from.lat + (to[0] - from.lat) * e, from.lng + (to[1] - from.lng) * e]);
+      if (k < 1) mk._raf = requestAnimationFrame(step);
+    };
+    mk._raf = requestAnimationFrame(step);
+  }
+  function drawLive() {
+    var lvl = liveLvl(), keep = {}, boxes = [];
+    var xs = DATA.filter(function (x) { return x.live && pass(x); });
+    xs.sort(function (a, b) { return (PICK && b.id === PICK.id) - (PICK && a.id === PICK.id); });
+    xs.forEach(function (x) {
+      var on = !!(PICK && PICK.id === x.id);
+      var S = lvl === 3 ? 52 : lvl === 2 ? 34 : 24, sc = lvl === 3 ? .5 : lvl === 2 ? .32 : .22;
       var nm = (x.car || x.name || T.live) + (x.seats ? ' · ' + x.seats : '');
-      // v234: машина үстүнөн, бараткан жагына бурулган; шаарга чоңойгондо чоңураак
-      var big = map.getZoom() >= 10, S = big ? 52 : 38;
-      var ic = L.divIcon({ className: '', iconSize: [S + 170, S], iconAnchor: [S / 2, S / 2],
-        html: '<div class="mp-lv' + (on ? ' on' : '') + '"><span class="mp-tx" style="width:' + S + 'px;height:' + S + 'px">'
-              + taxi(big ? .5 : .36, x.hd || 0) + '</span><span class="mp-nm">' + esc(nm) + '</span></div>' });
-      L.marker([x.lat, x.lon], { icon: ic, zIndexOffset: 1000 }).on('click', function () {
+      var lab = on;
+      if (!on && lvl === 3) {          // жазуулар бири-бирин баспасын
+        var p = map.latLngToContainerPoint([x.lat, x.lon]);
+        var bx = [p.x + 14, p.y - 32, p.x + 30 + nm.length * 7.6, p.y - 8];
+        lab = !boxes.some(function (a) { return bx[0] < a[2] && bx[2] > a[0] && bx[1] < a[3] && bx[3] > a[1]; });
+        if (lab) boxes.push(bx);
+      }
+      var k = lvl + '|' + on + '|' + lab + '|' + nm;
+      var mk = LMK[x.id];
+      if (!mk || mk._k !== k) {
+        var at = mk ? mk.getLatLng() : null;
+        if (mk) liveLayer.removeLayer(mk);
+        var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
+          html: '<div class="mp-lx s' + lvl + (on ? ' on' : '') + '"><span class="mp-tx" style="width:' + S + 'px;height:' + S + 'px">'
+                + taxi(sc, 0) + '</span>' + (lab ? '<span class="mp-nm">' + esc(nm) + '</span>' : '') + '</div>' });
+        mk = L.marker(at || [x.lat, x.lon], { icon: ic, zIndexOffset: on ? 2000 : 1000 }).addTo(liveLayer);
+        mk._k = k;
+        LMK[x.id] = mk;
+      }
+      mk.off('click').on('click', function () {
         SEL = null; PICK = x; render();
         var c = document.querySelector('.mp-card[data-id="' + x.id + '"]');
         if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }).addTo(layer);
+      });
+      glide(mk, [x.lat, x.lon]);
+      var el = mk.getElement && mk.getElement(), svg = el && el.querySelector('svg');
+      if (svg) svg.style.transform = 'rotate(' + Math.round(x.hd || 0) + 'deg)';
+      keep[x.id] = 1;
     });
+    Object.keys(LMK).forEach(function (id) {
+      if (!keep[id]) { liveLayer.removeLayer(LMK[id]); delete LMK[id]; }
+    });
+    // үстүңкү жашыл сандар
+    var st = document.getElementById('mpStat'), all = DATA.filter(function (x) { return x.live && passCat(x); });
+    var ob = {}; all.forEach(function (x) { var o = okey(x.obl); if (o) ob[o] = 1; });
+    st.hidden = ROLE !== 'driver' || !all.length;
+    st.innerHTML = '<span>🟢 <b>' + all.length + '</b> ' + esc(T.sOn) + '</span>'
+      + (Object.keys(ob).length ? '<span><b>' + Object.keys(ob).length + '</b> ' + esc(T.sObl) + '</span>' : '');
   }
 
   // Тандалган жарыянын жолу — масштаб өзгөргөндө кайра тартылбайт
@@ -586,7 +660,9 @@
     b.addEventListener('click', function () {
       if (b.dataset.r === ROLE) return;
       document.querySelectorAll('#mpRole button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      ROLE = b.dataset.r; SEL = null; PICK = null; load();
+      ROLE = b.dataset.r; SEL = null; PICK = null;
+      liveLayer.clearLayers(); LMK = {};         // v237
+      load();
     });
   });
 
@@ -601,7 +677,7 @@
         if (PICK) PICK = DATA.filter(function (d) { return d.id === PICK.id; })[0] || null;
         counts(); drawOblChips(); drawMap(); drawList();
       }).catch(function () {});
-  }, 30000);
+  }, 15000);     // v237: 30 → 15 сек
 
   function load() {
     document.getElementById('mpGoLive').hidden = ROLE !== 'driver';     // v233
