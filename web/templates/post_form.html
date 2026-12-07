@@ -24,6 +24,10 @@
             margin: 0 0 10px; cursor: pointer; }
   .nowbtn.on { background: #16161a; color: #ffc61a; }
   .nowbtn[hidden], .golive[hidden] { display: none; }
+  .nowbtn { display: flex; align-items: center; justify-content: center; gap: 10px; }   /* v250 */
+  .nowbtn .nowimg { object-fit: contain; flex: 0 0 auto; }
+  .nowbtn .nowimg.car { width: 46px; height: 28px; }
+  .nowbtn .nowimg.bag { width: 28px; height: 28px; }
   #dateCol.off { display: none; }      /* азыр жөнөсө — күн/саат керек эмес */
   .golive { background: #e7f8ee; border: 2px solid #1fbf5b; border-radius: 16px; padding: 12px 14px;
             margin: 0 0 14px; display: grid; gap: 4px; }
@@ -287,7 +291,7 @@
 
     <div class="sec"><span>{{ t('Кайсы күнү жана кайсы убакта жолго чыгасыз?', 'В какой день и во сколько выезжаете?') }}</span></div>
     {# v239: айдоочу азыр жөнөсө — бир басуу #}
-    <button type="button" class="nowbtn" id="nowBtn">🚕 {{ t('Азыр жөнөйм', 'Еду сейчас') }}</button>
+    <button type="button" class="nowbtn" id="nowBtn"><img class="nowimg car" src="/static/r_car.webp" alt="" width="46" height="28"><span>{{ t('Азыр жөнөйм', 'Еду сейчас') }}</span></button>{# v250 #}
     <div class="fld datecol" id="dateCol">
       <div class="sel">
         <select id="fDate">
@@ -970,8 +974,8 @@
   /* v239: «🚕 Азыр жөнөйм» — күн «Бүгүн», убакыт «Азыр».
      Азыр же бир сааттын ичинде жөнөгөн айдоочуга онлайн болууну сунуштайбыз. */
   var nowMode = false;
-  var NOW_TXT = { driver: "🚕 " + s("Азыр жөнөйм", "Еду сейчас"),
-                  passenger: "🧳 " + s("Азыр жөнөйм", "Еду сейчас") };    /* v243 */
+  var NOW_TXT = { driver: '<img class="nowimg car" src="/static/r_car.webp" alt="" width="46" height="28"><span>' + s("Азыр жөнөйм", "Еду сейчас") + '</span>',
+                  passenger: '<img class="nowimg bag" src="/static/r_bag.webp" alt="" width="28" height="28"><span>' + s("Азыр жөнөйм", "Еду сейчас") + '</span>' };    /* v243, v250 */
   function bkMin() {
     try {
       var hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bishkek", hour: "2-digit",
@@ -989,7 +993,7 @@
     var drv = role === "driver";               /* v243: баскыч экөөнө тең */
     var nb = document.getElementById("nowBtn");
     nb.hidden = false;
-    nb.textContent = drv ? NOW_TXT.driver : NOW_TXT.passenger;
+    nb.innerHTML = drv ? NOW_TXT.driver : NOW_TXT.passenger;      /* v250: сүрөт менен */
     nb.classList.toggle("on", nowMode);
     document.getElementById("dateCol").classList.toggle("off", nowMode);
     document.getElementById("goLive").hidden = !(drv && soon());
