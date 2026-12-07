@@ -175,6 +175,7 @@
                             gap: 0; font-size: 14px; font-weight: 900; line-height: 1.15; padding: 7px 4px;
                             min-height: 52px; border-radius: 14px; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
   .mp-app #mpChips button .c { font-size: 15px; margin: 0; }
+  .mp-app #mpChips button { font-size: 13.5px; letter-spacing: -.3px; padding: 7px 5px; min-height: 60px; }   /* v245 */
   .mp-app #mpChips button.on { background: #16161a; color: #ffc61a; }
   .mp-app #mpChips button.on .c { color: #fff; opacity: 1; }
   .mp-wrap { position: absolute; inset: 0; }
@@ -218,8 +219,8 @@
     </div>
     <div class="mp-chips" id="mpChips">
       <button type="button" data-f="all" class="on">{{ t('Баары', 'Все') }} <span class="c"></span></button>
-      <button type="button" data-f="to">{{ t('Бишкекке', 'В Бишкек') }} <span class="c"></span></button>
-      <button type="button" data-f="from">{{ t('Бишкектен', 'Из Бишкека') }} <span class="c"></span></button>
+      <button type="button" data-f="to">{{ t('Бишкекке бараткандар', 'Едут в Бишкек') }} <span class="c"></span></button>
+      <button type="button" data-f="from">{{ t('Бишкектен кайткандар', 'Едут из Бишкека') }} <span class="c"></span></button>{# v245 #}
     </div>
   </div>
 
