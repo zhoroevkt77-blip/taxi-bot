@@ -55,7 +55,7 @@ def search_menu(messenger, msg, account, target_role):
     kb = Keyboard.from_flat([
         Button("➡️ Бишкекке бараткандар", f"sb:to:{target_role}"),
         Button("⬅️ Бишкектен кайткандар", f"sb:from:{target_role}"),
-        Button("🗺 Район/шаар аралык", f"lo:{target_role}"),
+        # v230: «Район/шаар аралык» алынды
         _back_btn(),
     ])
     _say(messenger, msg, account, L("Багытты тандаңыз:", "Выберите направление:"), kb)

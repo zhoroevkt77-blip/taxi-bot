@@ -67,7 +67,8 @@ AIRPORT_REGIONS = {
 
 # Шаар тизмесине өзүнчө топ болуп кошулат — ошондо «Кабарлар»
 # бөлүмүндө да аэропорт багытына жазылууга болот.
-DISTRICTS[AIRPORT_OBLAST] = list(AIRPORTS)
+# v230: аэропорттор шаар тизмесинен алынды
+# DISTRICTS[AIRPORT_OBLAST] = list(AIRPORTS)
 
 
 def is_airport(city):

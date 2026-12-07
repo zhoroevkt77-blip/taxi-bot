@@ -472,7 +472,7 @@ def driver_routes(role="driver"):
             cur.execute("""
                 SELECT from_city, to_city, COUNT(*) AS n
                 FROM posts
-                WHERE role = %s AND active = 1
+                WHERE role = %s AND active = 1 AND """ + posts.ROUTE_OK + """
                 GROUP BY from_city, to_city
                 ORDER BY n DESC, from_city
             """, (role,))
@@ -493,7 +493,8 @@ def role_counts():
         with db() as conn:
             cur = conn.cursor()
             cur.execute("SELECT role, COUNT(*) AS n FROM posts "
-                        "WHERE active = 1 GROUP BY role")
+                        "WHERE active = 1 AND " + posts.ROUTE_OK +    # v230
+                        " GROUP BY role")
             for r in cur.fetchall():
                 if r.get("role") in out:
                     out[r["role"]] = r["n"]
@@ -829,6 +830,8 @@ def _row_ok(r, cat, obl, fo, fc, to, tc, q, city="", air=""):
 @app.route("/")
 def index():
     cat = request.args.get("cat") or "all"
+    if cat not in ("all", "to", "from"):      # v230: local/air алынды
+        cat = "all"
     obl = (request.args.get("obl") or "").strip()
     q = (request.args.get("q") or "").strip()
     city = (request.args.get("city") or "").strip()
@@ -1397,6 +1400,11 @@ def post_create():
     if not frm or not to or frm == to:
         return jsonify(ok=False, error=_t("Багытты туура тандаңыз.",
                                           "Выберите направление правильно."))
+    # v230: бир гана «Бишкекке барам» / «Бишкектен кайтам»
+    if "Бишкек" not in (frm, to) or "аэропорт" in (frm + to).lower():
+        return jsonify(ok=False, error=_t(
+            "Азыр бир гана Бишкекке же Бишкектен жарыя берүүгө болот.",
+            "Сейчас можно дать объявление только в Бишкек или из Бишкека."))
     offset = 1 if str(d.get("date_offset")) == "1" else 0
     time_text = (d.get("time_text") or "").strip()[:20]
     if offset == 0 and _time_gone(time_text):
@@ -1572,6 +1580,10 @@ def push_subscribe():
     to = (data.get("to") or "").strip()
     if not (sub and frm and to):
         return jsonify({"ok": False}), 400
+    # v230: бир гана Бишкек багыттарына жазылууга болот
+    _bk = ("Бишкек", "Бишкек шаары")
+    if (frm not in _bk and to not in _bk) or "аэропорт" in (frm + to).lower():
+        return jsonify({"ok": False, "error": "bishkek_only"}), 400
     # v182: кимдин жарыясы күтүлөт. Эски беттер жибербейт —
     # анда мурдагыдай айдоочунун жарыясы.
     want = ("passenger" if data.get("want") == "passenger"
@@ -1875,9 +1887,7 @@ def help_page():
             (_t("📝 Жарыя жөнүндө", "📝 Об объявлении"), tr_render(FAQ_POST, lang)),
             (_t("🎁 Акысызбы?", "🎁 Бесплатный доступ"), tr_render(FAQ_FREE, lang)),
             (_t("🔍 Издөө", "🔍 Поиск"), tr_render(FAQ_SEARCH, lang)),
-            # v153: ✈️ аэропорт — кыргызча/орусча өзүнчө
-            (_t("✈️ Аэропорт", "✈️ Аэропорт"),
-             FAQ_AIR_RU if lang == "ru" else FAQ_AIR),
+            # v230: ✈️ Аэропорт бөлүмү алынды
             (_t("💳 Төлөм жана баалар", "💳 Оплата и цены"),
              tr_render(FAQ_PAY, lang)),
             # Чогултуу — кыргызча/орусча тексттер өзүнчө өзгөрмөдө

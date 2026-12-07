@@ -52,11 +52,13 @@ def post_types(messenger, msg, account, role):
             lang, messenger.platform_name))
         return
 
-    SESSIONS[msg.user_id] = {"step": "mode", "role": role, "data": {}}
-    kb = Keyboard.from_flat([
-        Button("Облустардын район/шаарларынан Бишкекке жана кайтуу", "mode:bishkek"),
-        Button("Район/шаар аралык", "mode:local"),
-        _back_btn(),
+    # v230: район/шаар аралык алынды — дароо Бишкек багыты суралат
+    SESSIONS[msg.user_id] = {"step": "dir", "role": role,
+                             "data": {"mode": "bishkek"}}
+    kb = Keyboard(rows=[
+        [Button("🚕 Бишкекке барам", "route:to_bishkek"),
+         Button("🚕 Бишкектен кайтам", "route:from_bishkek")],
+        [_back_btn()],
     ])
     ky_head = ru_head = ""
     if left is not None:
@@ -542,7 +544,7 @@ def _wizard_button(messenger, msg, account, st):
         return wizard_back(messenger, msg, account, st)
 
     if a.startswith("mode:"):
-        d["mode"] = a.split(":")[1]
+        d["mode"] = "bishkek"          # v230: эски «Район аралык» баскычы да Бишкекке
         return ask_route(messenger, msg, account, st)
 
     if a.startswith("route:"):
@@ -677,15 +679,9 @@ def wizard_back(messenger, msg, account, st):
     if step in ("pcity",):
         st["step"] = "preg"
         return _say(messenger, msg, account, "Облусту тандаңыз:", regions_kb())
-    if step in ("preg", "dir", "loreg"):
-        st["step"] = "mode"
-        kb = Keyboard.from_flat([
-            Button("Облустардын район/шаарларынан Бишкекке жана кайтуу",
-                   "mode:bishkek"),
-            Button("Район/шаар аралык", "mode:local"),
-            _back_btn(),
-        ])
-        return _say(messenger, msg, account, "Кайсы багытта жарыя бересиз?", kb)
+    if step in ("preg", "loreg"):          # v230: Бишкек багытын кайра сурайбыз
+        st["data"]["mode"] = "bishkek"
+        return ask_route(messenger, msg, account, st)
     if step == "lofrom":
         return ask_route(messenger, msg, account, st)
     if step in ("lotoreg", "loto"):

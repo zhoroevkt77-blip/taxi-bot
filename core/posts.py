@@ -108,9 +108,13 @@ def deactivate_post(post_id, account_id):
         return cur.rowcount > 0
 
 
+# v230: бир гана Бишкек багыттары (район аралык жана аэропорт алынды)
+ROUTE_OK = "('Бишкек' IN (from_city, to_city) AND strpos(from_city || ' ' || to_city, 'аэропорт') = 0)"
+
+
 def search_posts(role, from_city=None, to_city=None):
     """Багыт боюнча жарыя издейт. VIP'тер башында чыгат."""
-    q = "SELECT * FROM posts WHERE role = %s AND active = 1"
+    q = "SELECT * FROM posts WHERE role = %s AND active = 1 AND " + ROUTE_OK   # v230
     args = [role]
     if from_city:
         q += " AND from_city = %s"
@@ -132,10 +136,12 @@ def route_counts(role, to_bishkek=True):
         if to_bishkek:
             cur.execute("""SELECT from_city AS k, COUNT(*) AS n FROM posts
                            WHERE role = %s AND active = 1 AND to_city = 'Бишкек'
+                             AND """ + ROUTE_OK + """
                            GROUP BY from_city""", (role,))
         else:
             cur.execute("""SELECT to_city AS k, COUNT(*) AS n FROM posts
                            WHERE role = %s AND active = 1 AND from_city = 'Бишкек'
+                             AND """ + ROUTE_OK + """
                            GROUP BY to_city""", (role,))
         return [dict(r) for r in cur.fetchall()]
 
@@ -160,7 +166,7 @@ def local_route_counts():
     with db() as conn:
         cur = conn.cursor()
         cur.execute("""SELECT from_city, to_city, role, COUNT(*) AS n FROM posts
-                       WHERE active = 1
+                       WHERE active = 1 AND """ + ROUTE_OK + """
                          AND from_city <> 'Бишкек' AND to_city <> 'Бишкек'
                        GROUP BY from_city, to_city, role
                        ORDER BY n DESC""")
@@ -170,7 +176,7 @@ def local_route_counts():
 def local_routes_by_oblast(from_cities, to_cities, role=None):
     """Эки облустун райондорунун ортосундагы маршруттар."""
     q = """SELECT from_city, to_city, COUNT(*) AS n FROM posts
-           WHERE active = 1
+           WHERE active = 1 AND """ + ROUTE_OK + """
              AND from_city = ANY(%s) AND to_city = ANY(%s)"""
     args = [from_cities, to_cities]
     if role:
@@ -205,7 +211,7 @@ def search_by_hashtag(frm, to):
     """Хештег боюнча издейт: #Ош_Бишкек → from='Ош%', to='Бишкек%'"""
     with db() as conn:
         cur = conn.cursor()
-        cur.execute("""SELECT * FROM posts WHERE active = 1
+        cur.execute("""SELECT * FROM posts WHERE active = 1 AND """ + ROUTE_OK + """
                        AND from_city LIKE %s AND to_city LIKE %s
                        ORDER BY is_vip DESC, created_at DESC""",
                     (f"{frm}%", f"{to}%"))

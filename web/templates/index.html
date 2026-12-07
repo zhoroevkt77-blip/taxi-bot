@@ -130,18 +130,7 @@
       <span class="n num">{{ cat_counts.from }}</span></div>
   </a>
 
-  <a class="cat {{ 'on' if cat == 'local' else '' }}" href="{{ link(cat='local') }}">
-    <div class="ico ti3"><img class="ti" aria-hidden="true" src="/static/p_ti_map.webp?v=1" alt=""></div>
-    <div class="nm">{{ t('Район/шаар аралык', 'Между районами') }}
-      <span class="n num">{{ cat_counts.local }}</span></div>
-  </a>
-
-  {# v149: ✈️ аэропорт багыттары #}
-  <a class="cat {{ 'on' if cat == 'air' else '' }}" href="{{ link(cat='air') }}">
-    <div class="ico ti3"><img class="ti wide" aria-hidden="true" src="/static/p_plane3d.webp?v=1" alt=""></div>
-    <div class="nm">{{ t('Аэропорт', 'Аэропорт') }}
-      <span class="n num">{{ cat_counts.air }}</span></div>
-  </a>
+  {# v230: «Район/шаар аралык» жана «Аэропорт» алынды #}
 
 </div>
 {% endblock %}
