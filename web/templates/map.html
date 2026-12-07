@@ -120,6 +120,18 @@
   .mp-op.z b { background: #fff; border-color: #b9b2a3; color: #8a8478; }
   .mp-obl button.on { background: linear-gradient(135deg, #ffd84a, #ffc61a); }
   .mp-obl button.z { opacity: .55; }
+  /* v236: облус/район баскычтары бир катарда — сүрүп тандалат */
+  .mp-obl { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+            padding: 4px 2px 10px; margin-left: -2px; margin-right: -2px; }
+  .mp-obl::-webkit-scrollbar { display: none; }
+  .mp-obl button { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; }
+  .mp-obl button.bk { background: #16161a; color: #ffc61a; }
+  .mp-dot { position: absolute; left: 0; top: 0; transform: translate(-5px, -50%); display: flex; align-items: center;
+            gap: 4px; white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #8a8478; cursor: pointer;
+            text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+  .mp-dot i { width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 1.5px solid #9a958b; flex: 0 0 auto; }
+  .mp-op.on { background: #16161a; color: #ffc61a; }
+  .mp-op.on b { color: #16161a; }
 </style>
 
 <div class="mp-head">
@@ -179,6 +191,8 @@
     lnow: {{ t('азыр жаңыланды', 'обновлено сейчас')|tojson }},
     lago: {{ t('мүн мурун жаңыланды', 'мин назад обновлено')|tojson }},
     lon: {{ t('онлайн', 'на линии')|tojson }},
+    kg: {{ t('Кыргызстан', 'Кыргызстан')|tojson }}, obls: {{ t('Облустар', 'Области')|tojson }},
+    all: {{ t('Баары', 'Все')|tojson }}, other: {{ t('Башка жерлер', 'Другие места')|tojson }},   /* v236 */
     obl: {{ t('облусу', 'обл.')|tojson }}, allObl: {{ t('Бүт Кыргызстан', 'Весь Кыргызстан')|tojson }}, oblTo: {{ t('облусунан', 'обл. → Бишкек')|tojson }},
     oblFrom: {{ t('облусуна', 'Бишкек → обл.')|tojson }}
   };
@@ -241,16 +255,81 @@
     var ll = OJS[n].map(function (r) { return r.map(function (p) { return [p[1], p[0]]; }); });
     OBLP[n] = L.polygon(ll, OSTYLE).addTo(map).on('click', function () { if (OBL !== n) selObl(n); });
   });
+  // v236: облустун райондору/шаарлары
+  var ODIST = {{ map_dist|tojson }}, CITY = null;
+  function dlist() { return ODIST[OBL] || []; }
+  function dkOf(x) {
+    var k = x.dk || '';
+    return dlist().some(function (d) { return d[1] === k; }) ? k : '_other';
+  }
+  function dname(k) {
+    if (k === '_other') return T.other;
+    var d = dlist().filter(function (d) { return d[1] === k; })[0];
+    return d ? d[0] : k;
+  }
+  function sfx(n) {              // «Манас шаары» → «Манас шаарынан» / «шаарына»
+    if (F !== 'to' && F !== 'from' || LANG === 'ru') return n;
+    var e = F === 'to' ? 'нан' : 'на';
+    return n.replace(/ (шаары|району|облусу)$/, function (w) { return w + e; });
+  }
+  function backText() {
+    var b = document.getElementById('mpBack');
+    b.hidden = !OBL;
+    b.textContent = CITY ? '← ' + OBL + ' ' + T.obl : '← ' + T.kg;
+  }
   function selObl(n) {
-    OBL = n || null; SEL = null; PICK = null;
-    document.getElementById('mpBack').hidden = !OBL;
+    OBL = n || null; CITY = null; SEL = null; PICK = null;
+    backText();
     oblStyle();
     if (OBL) map.fitBounds(OBLP[OBL].getBounds(), { padding: [16, 16], animate: true });
     else fitKG();
     render();
+    var row = document.getElementById('mpObl'); if (row) row.scrollLeft = 0;
     if (OBL) document.getElementById('mpMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
-  document.getElementById('mpBack').addEventListener('click', function () { selObl(null); });
+  function selCity(k) {
+    CITY = k || null; SEL = null; PICK = null;
+    backText();
+    var d = dlist().filter(function (d) { return d[1] === CITY; })[0];
+    if (d) map.setView([d[2], d[3]], Math.max(map.getZoom(), 10.5), { animate: true });
+    else if (!CITY && OBL) map.fitBounds(OBLP[OBL].getBounds(), { padding: [16, 16], animate: true });
+    render();
+  }
+  document.getElementById('mpBack').addEventListener('click', function () {
+    if (CITY) selCity(null); else selObl(null);
+  });
+  // Облустун ичиндеги райондор: жакындары бир тегерекке («Манас +2»)
+  function drawDist() {
+    var box = [], cnt = {};
+    DATA.forEach(function (x) {
+      if (!passCat(x) || x.live || okey(x.obl) !== OBL) return;
+      var k = dkOf(x); cnt[k] = (cnt[k] || 0) + 1;
+    });
+    var pts = dlist().map(function (d) {
+      return { k: d[1], n: cnt[d[1]] || 0, nm: d[0], ll: [d[2], d[3]], p: map.latLngToLayerPoint([d[2], d[3]]) };
+    });
+    var groups = [];
+    pts.filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; }).forEach(function (x) {
+      var g = groups.filter(function (g) { return Math.abs(g.p.x - x.p.x) < 70 && Math.abs(g.p.y - x.p.y) < 30; })[0];
+      if (g) { g.n += x.n; g.more++; } else groups.push({ k: x.k, n: x.n, nm: x.nm, ll: x.ll, p: x.p, more: 0 });
+    });
+    groups.forEach(function (g) {
+      var nm = g.nm.replace(/ району$/, ' р-н').replace(/ шаары$/, '') + (g.more ? ' +' + g.more : '');
+      box.push([g.p.x - 20, g.p.y - 16, g.p.x + nm.length * 7.5 + 40, g.p.y + 16]);
+      var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
+        html: '<div class="mp-op' + (CITY === g.k ? ' on' : '') + '"><b>' + g.n + '</b>' + esc(nm) + '</div>' });
+      L.marker(g.ll, { icon: ic, zIndexOffset: 500 }).on('click', function () { selCity(g.k); }).addTo(layer);
+    });
+    if (CITY) return;
+    pts.filter(function (x) { return !x.n; }).forEach(function (x) {
+      var nm = x.nm.replace(/ (шаары|району)$/, ''), b = [x.p.x - 6, x.p.y - 8, x.p.x + nm.length * 6.6 + 16, x.p.y + 8];
+      if (box.some(function (a) { return b[0] < a[2] && b[2] > a[0] && b[1] < a[3] && b[3] > a[1]; })) return;
+      box.push(b);
+      var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
+        html: '<div class="mp-dot"><i></i>' + esc(nm) + '</div>' });
+      L.marker(x.ll, { icon: ic }).on('click', function () { selCity(x.k); }).addTo(layer);
+    });
+  }
   function oblMode() { return !OBL && map.getZoom() < map.getMinZoom() + 1; }
   function oblCount(n) {
     return DATA.filter(function (x) { return passCat(x) && okey(x.obl) === n; }).length;
@@ -264,16 +343,33 @@
       L.marker(OLAB[n], { icon: ic }).on('click', function () { selObl(n); }).addTo(layer);
     });
   }
+  // v236: бир катар — Кыргызстанда облустар, облуста анын райондору
   function drawOblChips() {
-    var all = DATA.filter(passCat).length;
-    document.getElementById('mpObl').innerHTML =
-      '<button type="button" data-o="" class="' + (OBL ? '' : 'on') + '">' + esc(T.allObl) + ' <span class="c">' + all + '</span></button>'
-      + ONAMES.map(function (n) { var c = oblCount(n);
-          return '<button type="button" data-o="' + esc(n) + '" class="' + (OBL === n ? 'on' : '') + (c ? '' : ' z') + '">'
-            + esc(oblLabel(n)) + ' <span class="c">' + c + '</span></button>'; }).join('');
+    var row = document.getElementById('mpObl'), h;
+    if (!OBL) {
+      h = '<button type="button" data-o="" class="on">' + esc(T.allObl) + ' <span class="c">' + DATA.filter(passCat).length + '</span></button>'
+        + ONAMES.map(function (n) { return [n, oblCount(n)]; }).sort(function (a, b) { return b[1] - a[1]; })
+          .map(function (a) { return '<button type="button" data-o="' + esc(a[0]) + '" class="' + (a[1] ? '' : 'z') + '">'
+            + esc(oblLabel(a[0])) + ' <span class="c">' + a[1] + '</span></button>'; }).join('');
+    } else {
+      var cnt = {}, all = 0;
+      DATA.forEach(function (x) { if (passCat(x) && okey(x.obl) === OBL) { var k = dkOf(x); cnt[k] = (cnt[k] || 0) + 1; all++; } });
+      var ks = dlist().map(function (d) { return d[1]; });
+      if (cnt._other) ks.push('_other');
+      h = '<button type="button" data-up="1" class="bk">← ' + esc(T.obls) + '</button>'
+        + '<button type="button" data-c="" class="' + (CITY ? '' : 'on') + '">' + esc(T.all) + ' <span class="c">' + all + '</span></button>'
+        + ks.map(function (k) { return [k, cnt[k] || 0]; })
+          .sort(function (a, b) { return b[1] - a[1] || dname(a[0]).localeCompare(dname(b[0])); })
+          .map(function (a) { return '<button type="button" data-c="' + esc(a[0]) + '" class="' + (CITY === a[0] ? 'on' : a[1] ? '' : 'z') + '">'
+            + esc(sfx(dname(a[0]))) + ' <span class="c">' + a[1] + '</span></button>'; }).join('');
+    }
+    var sl = row.scrollLeft; row.innerHTML = h; row.scrollLeft = sl;
   }
   document.getElementById('mpObl').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (b) selObl(b.dataset.o || null);
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.up) return selObl(null);
+    if (b.dataset.c != null) return selCity(b.dataset.c || null);
+    selObl(b.dataset.o || null);
   });
   var ready = false;
   map.on('zoomend', function () { if (ready) drawMap(); });
@@ -284,7 +380,7 @@
     });
   }
   var A = '';     // v217: аэропорттун ички багыты (manas_to ...)
-  function pass(x) { return passCat(x) && (!OBL || okey(x.obl) === OBL); }    // v235
+  function pass(x) { return passCat(x) && (!OBL || okey(x.obl) === OBL) && (!CITY || dkOf(x) === CITY); }    // v235, v236
   function passCat(x) {
     if (F === 'all') return true;
     if (x.cat !== F) return false;
@@ -356,7 +452,7 @@
   function drawMap() {
     layer.clearLayers();
     var g = groups();
-    if (oblMode()) drawObl(); else clusters(g).forEach(function (c) {      // v235
+    if (oblMode()) drawObl(); else if (OBL) drawDist(); else clusters(g).forEach(function (c) {      // v235, v236
       var many = c.keys.length > 1, k = c.keys[0];
       // v220: тегерек + шаардын кыска аты (бириккенде «Ош +2»)
       var on = !many && SEL === k;
@@ -434,7 +530,7 @@
 
   function drawList() {
     var g = groups(), items = DATA.filter(pass), title = ROLE === 'driver' ? T.allD : T.allP;
-    if (OBL) title = oblLabel(OBL);       // v235
+    if (OBL) title = CITY ? sfx(dname(CITY)) : oblLabel(OBL);       // v235, v236
     if (SEL && g[SEL]) { items = g[SEL].items; title = g[SEL].name + ' ' + T.from; }
     else if (SEL) { SEL = null; }
     document.getElementById('mpTitle').textContent = title;
@@ -472,7 +568,7 @@
   document.querySelectorAll('#mpChips button').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('#mpChips button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      F = b.dataset.f; A = ''; SEL = null; PICK = null;
+      F = b.dataset.f; A = ''; SEL = null; PICK = null; CITY = null; backText();   // v236
       document.getElementById('mpAir').hidden = F !== 'air';
       document.querySelectorAll('#mpAir button').forEach(function (x) { x.classList.remove('on'); });
       render();

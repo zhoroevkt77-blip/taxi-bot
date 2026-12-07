@@ -1040,13 +1040,60 @@ _OBL_CENTER = {
 }
 
 
+_COORD_FIX = {"Манас шаары": (40.933, 73.0)}     # v236: тизмеде жок болчу
+
+
 def _map_coord(city):
+    if city in _COORD_FIX:
+        return _COORD_FIX[city]
     c = pickup.city_coord(city)
     if c:
         return c
     obl = CITY_OBLAST.get(city) or (city if city in _OBL_CENTER else "")
     k = _OBL_CENTER.get(obl or "")
     return pickup.city_coord(k) if k else None
+
+
+# v236: ар бир облустун райондору жана шаарлары (картадагы баскычтар үчүн)
+_OKEY = {"Чүй облусу": "Чүй", "Талас облусу": "Талас", "Ысык-Көл облусу": "Ысык-Көл",
+         "Нарын облусу": "Нарын", "Жалал-Абад облусу": "Жалал-Абад", "Ош облусу": "Ош",
+         "Ош шаары": "Ош", "Баткен облусу": "Баткен"}
+_MAP_DIST = None
+
+
+def _map_dist():
+    """{облус: [[аты, ачкыч, lat, lon], ...]} — бир жолу эсептелет."""
+    global _MAP_DIST
+    if _MAP_DIST is not None:
+        return _MAP_DIST
+    out = {}
+    try:
+        from core.geo import DISTRICTS
+        for o, cs in DISTRICTS.items():
+            k = _OKEY.get(o)
+            if not k:
+                continue
+            seen = {x[1] for x in out.get(k, [])}
+            for c in cs:
+                key = city_key(c)
+                if not key or key in seen:
+                    continue
+                co = (_COORD_FIX.get(c) or pickup.city_coord(c)
+                      or pickup.city_coord(re.sub(r" (шаары|району)$", "", c)))
+                if not co:
+                    continue
+                seen.add(key)
+                out.setdefault(k, []).append([c, key, co[0], co[1]])
+    except Exception as e:
+        print("[web] райондордун тизмеси:", e)
+    _MAP_DIST = out
+    return out
+
+
+def _other_city(p):
+    """Бишкек эмес жагы: Бишкекке баратса — каяктан, Бишкектен болсо — каякка."""
+    frm, to = p.get("from_city") or "", p.get("to_city") or ""
+    return to if frm == "Бишкек" else frm
 
 
 # v235: облустардын чеги (Natural Earth, жөнөкөйлөтүлгөн)
@@ -1059,7 +1106,8 @@ except Exception as _e:
 
 @app.route("/map")
 def map_page():
-    html = render_template("map.html", obl_json=_KG_OBL, **_base_ctx())    # v235
+    html = render_template("map.html", obl_json=_KG_OBL, map_dist=_map_dist(),    # v236
+                           **_base_ctx())
     return _with_lang(make_response(html))
 
 
@@ -1094,6 +1142,7 @@ def map_data():
             "live_min": lv["mins"] if lv else None,
             "hd": lv.get("hd") if lv else None,            # v234
             "obl": _oblast_of(p),                          # v235
+            "dk": city_key(_other_city(p)),                # v236: районунун ачкычы
         })
     items.sort(key=lambda x: not x["live"])      # v233: онлайндар башында
     resp = jsonify(items=items, counts=role_counts())
