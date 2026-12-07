@@ -141,12 +141,23 @@
     if (!PID || !last) return;
     var now = Date.now();
     if (!force && now - sentAt < 15000 && sentPos && dist(last, sentPos) < 80) return;
-    sentAt = now; sentPos = last;
-    post('/online/ping', { post_id: PID, lat: last.lat, lon: last.lon }).then(function (j) {
+    var prev = sentPos;
+    sentAt = now;
+    // v234: багыт — телефон берсе ошону, болбосо мурунку чекиттен
+    if (last.hd == null && sentPos && dist(last, sentPos) > 20) {
+      var y = Math.sin((last.lon - sentPos.lon) * Math.PI / 180) * Math.cos(last.lat * Math.PI / 180);
+      var x = Math.cos(sentPos.lat * Math.PI / 180) * Math.sin(last.lat * Math.PI / 180)
+            - Math.sin(sentPos.lat * Math.PI / 180) * Math.cos(last.lat * Math.PI / 180) * Math.cos((last.lon - sentPos.lon) * Math.PI / 180);
+      last.hd = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+    var body = { post_id: PID, lat: last.lat, lon: last.lon };
+    if (last.hd != null) body.heading = Math.round(last.hd);
+    post('/online/ping', body).then(function (j) {
       if (j.ok) { err('onErr2', ''); return; }
       if (j.error === 'out') { err('onErr2', T.out); return; }
       if (j._s === 404 || j._s === 401) { stop(true); err('onErr', T.gone); }
     }).catch(function () { err('onErr2', T.net); sentAt = 0; });
+    sentPos = last;
   }
   function wake() {
     try { if ('wakeLock' in navigator && !lock) navigator.wakeLock.request('screen').then(function (l) {
@@ -174,7 +185,9 @@
     $('onSv').textContent = seats || '—';
     $('onGo').disabled = true;
     watch = navigator.geolocation.watchPosition(function (pos) {
-      last = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      var h = pos.coords.heading, sp = pos.coords.speed;
+      last = { lat: pos.coords.latitude, lon: pos.coords.longitude,
+               hd: (h != null && !isNaN(h) && (sp == null || sp > 1)) ? h : null };   // v234
       if (!T0) {                       // биринчи жолу — экранды алмаштырабыз
         T0 = Date.now(); store(PID);
         $('onOff').hidden = true; $('onOn').hidden = false; $('onGo').disabled = false;

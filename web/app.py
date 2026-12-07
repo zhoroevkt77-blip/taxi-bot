@@ -1084,6 +1084,7 @@ def map_data():
             "vip": c["is_vip"], "has_phone": c["has_phone"],
             "live": bool(lv), "live_ago": lv["ago"] if lv else None,
             "live_min": lv["mins"] if lv else None,
+            "hd": lv.get("hd") if lv else None,            # v234
         })
     items.sort(key=lambda x: not x["live"])      # v233: онлайндар башында
     resp = jsonify(items=items, counts=role_counts())
@@ -1112,6 +1113,8 @@ def _live_table(cur):
         started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )""")
+    # v234: машина кай жакты карап турат (0 = түндүк, 90 = чыгыш)
+    cur.execute("ALTER TABLE driver_live ADD COLUMN IF NOT EXISTS heading DOUBLE PRECISION")
     _live_ready = True
 
 
@@ -1123,7 +1126,7 @@ def _live_rows(account_id=None):
             cur = conn.cursor()
             _live_table(cur)
             conn.commit()
-            q = ("SELECT post_id, lat, lon, "
+            q = ("SELECT post_id, lat, lon, heading, "
                  "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - updated_at))::INT AS ago, "
                  "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - started_at))::INT AS dur "
                  f"FROM driver_live WHERE updated_at > CURRENT_TIMESTAMP - INTERVAL '{LIVE_MIN} minutes'")
@@ -1135,7 +1138,8 @@ def _live_rows(account_id=None):
             for r in cur.fetchall():
                 out[r["post_id"]] = {"lat": r["lat"], "lon": r["lon"],
                                      "ago": max(0, int(r["ago"] or 0)),
-                                     "mins": max(0, int(r["dur"] or 0)) // 60}
+                                     "mins": max(0, int(r["dur"] or 0)) // 60,
+                                     "hd": r.get("heading")}      # v234
     except Exception as e:
         print("[web] онлайн айдоочулар:", e)
     return out
@@ -1180,6 +1184,12 @@ def online_ping():
         return jsonify(ok=False, error="bad"), 400
     if not (39.0 <= lat <= 43.6 and 69.0 <= lon <= 80.6):
         return jsonify(ok=False, error="out"), 400
+    hd = None                                     # v234: багыт
+    try:
+        if js.get("heading") is not None:
+            hd = float(js.get("heading")) % 360
+    except (TypeError, ValueError):
+        hd = None
     p = posts.get_post(pid)
     if (not p or not p.get("active") or p.get("role") != "driver"
             or p.get("account_id") != me["account_id"] or not _bishkek_route(p)):
@@ -1191,14 +1201,15 @@ def online_ping():
             # Бир айдоочу — бир эле онлайн жарыя
             cur.execute("DELETE FROM driver_live WHERE account_id = %s AND post_id <> %s",
                         (me["account_id"], pid))
-            cur.execute("INSERT INTO driver_live (post_id, account_id, lat, lon) "
-                        "VALUES (%s, %s, %s, %s) "
+            cur.execute("INSERT INTO driver_live (post_id, account_id, lat, lon, heading) "
+                        "VALUES (%s, %s, %s, %s, %s) "
                         "ON CONFLICT (post_id) DO UPDATE SET lat = EXCLUDED.lat, "
                         "lon = EXCLUDED.lon, updated_at = CURRENT_TIMESTAMP, "
+                        "heading = COALESCE(EXCLUDED.heading, driver_live.heading), "
                         "started_at = CASE WHEN driver_live.updated_at < CURRENT_TIMESTAMP "
                         f"- INTERVAL '{LIVE_MIN} minutes' THEN CURRENT_TIMESTAMP "
                         "ELSE driver_live.started_at END",
-                        (pid, me["account_id"], lat, lon))
+                        (pid, me["account_id"], lat, lon, hd))
             conn.commit()
     except Exception as e:
         print("[web] онлайн ping:", e)

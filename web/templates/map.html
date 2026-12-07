@@ -87,6 +87,11 @@
                 box-shadow: 0 0 0 3px rgba(31,191,91,.35), 0 2px 6px rgba(0,0,0,.3); display: flex;
                 align-items: center; justify-content: center; font-size: 18px; flex: 0 0 auto; }
   .mp-lv .mp-nm { background: #1fbf5b; color: #fff; }
+  /* v234: үстүнөн көрүнгөн такси */
+  .mp-tx { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+  .mp-tx::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgba(31,191,91,.18); }
+  .mp-tx svg { position: relative; overflow: visible; transition: transform .6s; }
+  .mp-lv.on .mp-tx::before { background: rgba(22,22,26,.18); box-shadow: 0 0 0 3px #16161a; }
   .mp-lv.on .car { box-shadow: 0 0 0 4px #16161a; }
   .mp-badge { display: inline-flex; align-items: center; gap: 5px; background: #e7f8ee; color: #128a40;
               font-weight: 800; font-size: 12.5px; padding: 4px 9px; border-radius: 999px; margin-bottom: 8px; }
@@ -132,7 +137,7 @@
 <div class="mp-list" id="mpList"><div class="mp-empty">{{ t('Жүктөлүп жатат…', 'Загрузка…') }}</div></div>
 <p class="mp-note">{{ t('Сары тегерек — ошол жерден чыгып жаткан жарыялардын саны. Тегеректи басыңыз.',
                         'Жёлтый круг — сколько объявлений из этого места. Нажмите на круг.') }}
-  {{ t('Жашыл машина — азыр онлайн айдоочу, ал турган жерде.', 'Зелёная машина — водитель на линии, там где он сейчас.') }}</p>
+  {{ t('Сары такси — азыр онлайн айдоочу: ал турган жерде, бараткан жагын карап.', 'Жёлтое такси — водитель на линии: там, где он сейчас, по направлению движения.') }}</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -241,6 +246,26 @@
     return out;
   }
 
+  // v234: үстүнөн көрүнгөн сары такси (тумшугу жогору = түндүк)
+  function taxi(s, a) {
+    var w = Math.round(44 * s * 1.2), h = Math.round(72 * s * 1.2);
+    return '<svg width="' + w + '" height="' + h + '" viewBox="-22 -36 44 72" style="transform:rotate(' + Math.round(a) + 'deg)">'
+      + '<ellipse cx="2.5" cy="3" rx="17" ry="33" fill="rgba(0,0,0,.25)"/>'
+      + '<rect x="-19" y="-25" width="5" height="12" rx="2" fill="#16161a"/><rect x="14" y="-25" width="5" height="12" rx="2" fill="#16161a"/>'
+      + '<rect x="-19" y="13" width="5" height="12" rx="2" fill="#16161a"/><rect x="14" y="13" width="5" height="12" rx="2" fill="#16161a"/>'
+      + '<rect x="-16" y="-34" width="32" height="68" rx="11" fill="#ffc61a" stroke="#16161a" stroke-width="1.8"/>'
+      + '<path d="M-13 -30Q0 -34 13 -30L12 -18Q0 -21 -12 -18Z" fill="#ffd95a"/>'
+      + '<rect x="-19.5" y="-12" width="4" height="3.5" rx="1.2" fill="#16161a"/><rect x="15.5" y="-12" width="4" height="3.5" rx="1.2" fill="#16161a"/>'
+      + '<path d="M-12 -15Q0 -19 12 -15L10 -4L-10 -4Z" fill="#27323e"/>'
+      + '<rect x="-11" y="-4" width="22" height="22" rx="4" fill="#ffcf2e"/>'
+      + '<rect x="-7.5" y="3" width="15" height="7" rx="1.5" fill="#fff" stroke="#16161a" stroke-width=".8"/>'
+      + '<path d="M-7.5 3h3v3.5h-3zM-1.5 3h3v3.5h-3zM4.5 3h3v3.5h-3zM-4.5 6.5h3v3.5h-3zM1.5 6.5h3v3.5h-3z" fill="#16161a"/>'
+      + '<path d="M-10 18L10 18L11 25Q0 28 -11 25Z" fill="#27323e"/>'
+      + '<rect x="-13" y="-33.5" width="6" height="3" rx="1.5" fill="#fffbe0"/><rect x="7" y="-33.5" width="6" height="3" rx="1.5" fill="#fffbe0"/>'
+      + '<rect x="-13" y="31" width="5.5" height="2.6" rx="1.2" fill="#e8452c"/><rect x="7.5" y="31" width="5.5" height="2.6" rx="1.2" fill="#e8452c"/>'
+      + '</svg>';
+  }
+
   function short(n) {          // v220: «Ош шаары» → «Ош», «Манас аэропорту» → «Манас ✈»
     return String(n || '').replace(/ шаары$| город$/, '').replace(/ облусу$/, ' обл.')
       .replace(/ аэропорту$| аэропорт$/i, ' ✈').replace(/^Аэропорт /, '') ;
@@ -272,9 +297,11 @@
     DATA.filter(function (x) { return x.live && pass(x); }).forEach(function (x) {
       var on = PICK && PICK.id === x.id;
       var nm = (x.car || x.name || T.live) + (x.seats ? ' · ' + x.seats : '');
-      var ic = L.divIcon({ className: '', iconSize: [170, 40], iconAnchor: [18, 18],
-        html: '<div class="mp-lv' + (on ? ' on' : '') + '"><span class="car">🚕</span><span class="mp-nm">'
-              + esc(nm) + '</span></div>' });
+      // v234: машина үстүнөн, бараткан жагына бурулган; шаарга чоңойгондо чоңураак
+      var big = map.getZoom() >= 10, S = big ? 52 : 38;
+      var ic = L.divIcon({ className: '', iconSize: [S + 170, S], iconAnchor: [S / 2, S / 2],
+        html: '<div class="mp-lv' + (on ? ' on' : '') + '"><span class="mp-tx" style="width:' + S + 'px;height:' + S + 'px">'
+              + taxi(big ? .5 : .36, x.hd || 0) + '</span><span class="mp-nm">' + esc(nm) + '</span></div>' });
       L.marker([x.lat, x.lon], { icon: ic, zIndexOffset: 1000 }).on('click', function () {
         SEL = null; PICK = x; render();
         var c = document.querySelector('.mp-card[data-id="' + x.id + '"]');
