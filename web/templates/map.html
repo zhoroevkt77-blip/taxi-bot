@@ -126,6 +126,15 @@
   .mp-obl::-webkit-scrollbar { display: none; }
   .mp-obl button { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; }
   .mp-obl button.bk { background: #16161a; color: #ffc61a; }
+  /* v241: башкы беттегидей — эки мамыча, ортосунда жазуу */
+  .mp-obl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+            overflow: visible; padding: 2px 2px 14px; margin: 12px 0 4px; }
+  .mp-obl button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0;
+                   white-space: normal; text-align: center; line-height: 1.25; padding: 12px 10px;
+                   font-size: 15px; min-height: 50px; border-radius: 999px; }
+  .mp-obl button .c { margin-left: 0; }
+  .mp-obl button.z { opacity: 1; color: #b4b4bc; }
+  .mp-obl button.z .c { color: #c8c8cf; }
   .mp-dot { position: absolute; left: 0; top: 0; transform: translate(-5px, -50%); display: flex; align-items: center;
             gap: 4px; white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #8a8478; cursor: pointer;
             text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
