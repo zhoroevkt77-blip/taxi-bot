@@ -970,7 +970,7 @@
 
 <main>
   {# v264: онлайн болуп туруп башка бетке өтсө — эскертүү #}
-  {% if request.path != '/online' %}
+  {% if map_on and request.path != '/online' %}{# v266 #}
   <div id="liveBar" hidden style="display:flex;align-items:center;gap:10px;background:#1f9d55;color:#fff;
        border-radius:16px;padding:11px 12px 11px 14px;margin:6px 0 12px;box-shadow:0 6px 18px rgba(31,157,85,.3)">
     <a href="/online?lang={{ lang }}" style="flex:1;color:#fff;text-decoration:none;font-size:14.5px;line-height:1.35">
@@ -1005,9 +1005,15 @@
 
 
   {# v219: Кабарлардын ордуна — Картадан издөө #}
+  {% if map_on %}
   <a class="tab {{ 'on' if request.path == '/map' else '' }}" href="/map?lang={{ lang }}">
     <span class="i"><img class="ni" src="/static/p_h_map.webp?v=1" alt="" width="30" height="30"><span class="nb" id="navLive" hidden></span></span>{{ t('Карта', 'Карта') }}{# v238, v264 #}
   </a>
+  {% else %}{# v266: карта жашырылганда — Жарыяларым #}
+  <a class="tab {{ 'on' if request.path == '/myposts' else '' }}" href="/myposts?lang={{ lang }}">
+    <span class="i"><img class="ni" src="/static/p_n_trips.webp?v=1" alt="" width="30" height="30"></span>{{ t('Жарыяларым', 'Мои') }}
+  </a>
+  {% endif %}
 
   <a class="tab add {{ 'on' if request.path == '/post' else '' }}" href="/post?lang={{ lang }}">
     <span class="i">

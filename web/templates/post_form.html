@@ -1096,7 +1096,7 @@
       if (d.done) {
         if (d.live) { location.href = d.live; return; }        /* v239: түз онлайн болуу */
         if (d.url) document.getElementById("seeBtn").href = d.url;
-        document.getElementById("doneLive").hidden = role !== "driver";
+        document.getElementById("doneLive").hidden = role !== "driver" || !{{ "true" if map_on else "false" }};   // v266
         document.getElementById("formBox").style.display = "none";
         document.getElementById("doneBox").style.display = "block";
         window.scrollTo(0, 0);

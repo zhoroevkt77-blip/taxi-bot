@@ -137,7 +137,7 @@
   vertical-align: top; background: #e7f8ee; color: #128a40; font-weight: 800; font-size: 13px;
   padding: 5px 10px; border-radius: 999px; }</style>{# v252 #}
 {# v249: азыр жөнөгөндөр бар болсо гана #}
-{% if now_n %}
+{% if now_n and map_on %}{# v266 #}
 <a class="nowbar" href="/map?now=1{{ '&role=passenger' if role == 'passenger' else '' }}&lang={{ lang }}">
   <span class="nb-dot"></span>
   <span class="nb-t">{% if role == 'passenger' %}{{ t('Азыр жөнөөчү жүргүнчүлөр', 'Пассажиры, выезжающие сейчас') }}{% else %}{{ t('Азыр жөнөөчү айдоочулар', 'Водители, выезжающие сейчас') }}{% endif %}</span>{# v254 #}

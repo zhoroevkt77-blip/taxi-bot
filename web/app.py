@@ -51,6 +51,9 @@ WA_BOT_NUMBER = os.environ.get("WA_BOT_NUMBER", "996700034054")  # v196: жаң�
 CHANNEL_LINK = os.environ.get("CHANNEL_LINK", "https://t.me/taxirobotbot")
 
 app = Flask(__name__)
+# v266: Карта/Онлайн — Railway'де MAP_ON=1 болсо гана көрүнөт
+MAP_ON = os.environ.get("MAP_ON", "0").strip() == "1"
+app.jinja_env.globals["map_on"] = MAP_ON
 
 # Админ панелдин сессиясы үчүн. SECRET_KEY коюлбаса, ар бир кайра
 # жүктөөдө жаңы ачкыч түзүлөт — админ кайра кирүүгө туура келет,
@@ -1824,7 +1827,7 @@ def post_create():
             url = ("/route?from=" + quote(p.get("from_city") or "")
                    + "&to=" + quote(p.get("to_city") or ""))
             # v239: «Азыр жөнөйм» — жарыядан кийин түз онлайн болуу бетине
-            if role == "driver" and d.get("go_live"):
+            if role == "driver" and d.get("go_live") and MAP_ON:    # v266
                 return jsonify(ok=True, token=token, done=True, url=url,
                                live=f"/online?pid={pid}&go=1&lang={_lang()}")
             return jsonify(ok=True, token=token, done=True, url=url)
