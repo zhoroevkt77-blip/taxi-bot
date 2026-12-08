@@ -853,6 +853,8 @@ def index():
     if cat not in ("all", "to", "from"):      # v230: local/air алынды
         cat = "all"
     obl = (request.args.get("obl") or "").strip()
+    if obl.startswith("Бишкек"):      # v269: эски шилтеме болсо — баары
+        obl = ""
     q = (request.args.get("q") or "").strip()
     city = (request.args.get("city") or "").strip()
     air = (request.args.get("air") or "").strip()      # v149
@@ -932,7 +934,8 @@ def index():
                   for k in ("all", "to", "from", "local", "air")}
 
     # Облус чиптери — БАРДЫГЫ ар дайым көрүнөт, жарыясы жок болсо «0».
-    obl_counts = {name: cnt(obl=name) for name in ALL_OBLASTS}
+    obl_counts = {name: cnt(obl=name) for name in ALL_OBLASTS
+                  if not name.startswith("Бишкек")}      # v269: Бишкек чипи жок
     oblasts = sorted(obl_counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
     # v149: аэропорт бөлүмүндө облус чиптеринин ордуна багыт чиптери
