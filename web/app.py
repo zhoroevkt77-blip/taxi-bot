@@ -339,6 +339,21 @@ def _build_city_oblast():
 
 CITY_OBLAST = _build_city_oblast()
 
+# v268: эски/кыска аттар. Жалал-Абад шаарынын жаңы аты — Манас шаары.
+for _c, _o in {"Жалал-Абад": "Жалал-Абад облусу",
+               "Жалал-Абад шаары": "Жалал-Абад облусу",
+               "Ош": "Ош шаары",
+               "Кара-Балта": "Чүй облусу"}.items():
+    CITY_OBLAST.setdefault(_c, _o)
+
+CITY_KEY_ALIAS = {"жалалабад": "манас"}      # v268: эски ат → жаңы ат
+
+
+def _ck(name):
+    """v268: шаардын ачкычы, эски аттар жаңысына айланат."""
+    k = norm(name)
+    return CITY_KEY_ALIAS.get(k, k)
+
 
 def _all_oblasts():
     """Кыргызстандын бардык облустарынын туруктуу тизмеси.
@@ -825,7 +840,7 @@ def _row_ok(r, cat, obl, fo, fc, to, tc, q, city="", air=""):
         return False
     if tc and norm(r["to_city"]) != tc:
         return False
-    if city and city not in (norm(r["from_city"]), norm(r["to_city"])):
+    if city and city not in (_ck(r["from_city"]), _ck(r["to_city"])):   # v268
         return False
     if q and not _matches(q, r["from_city"], r["to_city"]):
         return False
@@ -961,7 +976,7 @@ def index():
                 if r.get("obl") != obl:
                     continue
                 nm = r["to_city"] if r["from_city"] == "Бишкек" else r["from_city"]
-                key = norm(nm)
+                key = _ck(nm)                          # v268
                 if not key or key in seen:
                     continue
                 seen.add(key)
