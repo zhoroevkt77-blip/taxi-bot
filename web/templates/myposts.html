@@ -210,9 +210,16 @@
         if (!d.ok) return note(id, s("Сакталган жок.", "Не сохранилось."), "warn");
         var box = document.getElementById("date" + id);
         if (box) { box.textContent = d.date_text; }
-        note(id, "✅ " + s("Күнү жаңырды", "День обновлён"), "ok");
+        if (b.dataset.v === "1") liveOff(id);           // v262
+        note(id, "✅ " + s("Күнү жаңырды", "День обновлён")
+             + (d.live_off ? " · " + s("«Азыр жөнөйм» өчүрүлдү", "«Еду сейчас» выключено") : ""), "ok");
       });
       return;
+    }
+
+    // v262: онлайн бети кайра ачылганда өзү күйүп кетпесин
+    function liveOff(pid) {
+      try { if (localStorage.getItem("tr_live_pid") == String(pid)) localStorage.removeItem("tr_live_pid"); } catch (e) {}
     }
 
     if (act === "settime") {
@@ -220,7 +227,9 @@
         if (!d.ok) return note(id, s("Сакталган жок.", "Не сохранилось."), "warn");
         document.getElementById("time" + id).textContent = d.time_text;
         document.getElementById("pickTime" + id).style.display = "none";
-        note(id, "✅ " + s("Убакыт жаңырды", "Время обновлено"), "ok");
+        liveOff(id);                                   // v262
+        note(id, "✅ " + s("Убакыт жаңырды", "Время обновлено")
+             + (d.live_off ? " · " + s("«Азыр жөнөйм» өчүрүлдү", "«Еду сейчас» выключено") : ""), "ok");
       });
       return;
     }

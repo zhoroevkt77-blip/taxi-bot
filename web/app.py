@@ -1532,6 +1532,21 @@ def myposts_seats(post_id):
     return jsonify(ok=True, seats=left)
 
 
+# v262: убакыт өзгөрсө — «Азыр жөнөйм» (онлайн) өчөт
+def _live_off_post(post_id):
+    try:
+        with db() as conn:
+            cur = conn.cursor()
+            _live_table(cur)
+            cur.execute("DELETE FROM driver_live WHERE post_id = %s", (post_id,))
+            n = cur.rowcount or 0
+            conn.commit()
+        return n > 0
+    except Exception as e:
+        print("[web] live off (убакыт):", e)
+        return False
+
+
 @app.route("/myposts/time/<int:post_id>", methods=["POST"])
 def myposts_time(post_id):
     me, p = _post_of_mine(post_id)
@@ -1549,7 +1564,8 @@ def myposts_time(post_id):
 
     _set_post_fields(post_id, me["account_id"], time_text=new_time)
     _channel_refresh(post_id)
-    return jsonify(ok=True, time_text=new_time)
+    off = _live_off_post(post_id)      # v262
+    return jsonify(ok=True, time_text=new_time, live_off=off)
 
 
 @app.route("/myposts/day/<int:post_id>", methods=["POST"])
@@ -1573,7 +1589,8 @@ def myposts_day(post_id):
     new_date = _logic.date_label(int(val))
     _set_post_fields(post_id, me["account_id"], date_text=new_date)
     _channel_refresh(post_id)
-    return jsonify(ok=True, date_text=new_date)
+    off = _live_off_post(post_id) if val == "1" else False    # v262: эртеңге жылса
+    return jsonify(ok=True, date_text=new_date, live_off=off)
 
 
 @app.route("/myposts/delete/<int:post_id>", methods=["POST"])
