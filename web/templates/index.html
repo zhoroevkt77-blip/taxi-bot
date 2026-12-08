@@ -382,12 +382,23 @@
 {% endif %}
 
 {% if districts %}
-<div class="chips">
+{# v267: облустун район/шаарлары #}
+<div class="dist-h">📍 {{ obl }} — {{ t('район же шаарды тандаңыз', 'выберите район или город') }}</div>
+<div class="chips wrap dist">
   <a class="chip {{ "on" if not city else "" }}" href="{{ link(city="") }}">{{ t("Баары", "Все") }}</a>
   {% for key, label, n in districts %}
-  <a class="chip {{ "on" if city == key else "" }} {{ "zero" if n == 0 else "" }}" href="{{ link(city=key) }}">{{ label }}<span class="n num">{{ n }}</span></a>
+    {%- set lbl = label -%}
+    {%- if lang != 'ru' and cat in ('to', 'from') and (label.endswith('району') or label.endswith('шаары')) -%}
+      {%- set lbl = label ~ ('нан' if cat == 'to' else 'на') -%}
+    {%- endif %}
+  <a class="chip {{ "on" if city == key else "" }} {{ "zero" if n == 0 else "" }}" href="{{ link(city=key) }}">{{ lbl }}<span class="n num">{{ n }}</span></a>
   {% endfor %}
 </div>
+<style>
+  .dist-h { max-width: 616px; margin: 14px auto 6px; padding: 0 4px; font-size: 14px; font-weight: 800; color: #6b6b75; }
+  @media (max-width: 640px) { .dist-h { margin-left: 12px; margin-right: 12px; } }
+  .chips.dist .chip { font-size: 14.5px; }
+</style>
 {% endif %}
 
 {% for r in routes %}

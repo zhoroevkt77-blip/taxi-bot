@@ -944,7 +944,8 @@ def index():
              cnt(air="osh_from")),
         ]
     districts = []
-    if cat == "local":
+    # v267: облус тандалса — анын район/шаарлары (бардык бөлүмдөрдө)
+    if cat == "local" or (obl and cat != "air"):
         src = ALL_CITIES.get(obl, []) if obl else [p for v in ALL_CITIES.values() for p in v]
         seen = set()
         for key, label in src:
@@ -954,6 +955,19 @@ def index():
             c = cnt(city=key)
             if obl or c:
                 districts.append((key, label, c))
+        # тизмеде жок, бирок жарыяда бар шаарлар (мис. «Жалал-Абад»)
+        if obl:
+            for r in rows:
+                if r.get("obl") != obl:
+                    continue
+                nm = r["to_city"] if r["from_city"] == "Бишкек" else r["from_city"]
+                key = norm(nm)
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                districts.append((key, nm, cnt(city=key)))
+            # жарыясы бар жерлер биринчи
+            districts.sort(key=lambda d: -d[2])
 
     # Акыркы тизме — бардык чыпкалар кошо
     sel = [r for r in rows
