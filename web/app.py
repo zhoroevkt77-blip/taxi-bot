@@ -986,6 +986,9 @@ def index():
                 districts.append((key, nm, cnt(city=key)))
             # жарыясы бар жерлер биринчи
             districts.sort(key=lambda d: -d[2])
+            # v271: бир гана жер болсо (мис. «Ош шаары») — тандоонун кереги жок
+            if len(districts) <= 1:
+                districts = []
 
     # Акыркы тизме — бардык чыпкалар кошо
     sel = [r for r in rows
