@@ -33,8 +33,7 @@ def more_kb():
     channel_label = "📣 Telegram каналыбыз"
     return Keyboard(rows=[
         [Button("💼 Менин балансым", "menu:balance")],
-        [Button(channel_label, "menu:channel"),
-         Button("🌐 Сайт", "menu:site")],
+        [Button("🌐 Сайт", "menu:site")],   # v281: канал баскычы алынды
         [Button("🆘 Жардам", "menu:help"),
          Button("🌐 Тил / Язык", "menu:lang")],
         [_back_btn()],

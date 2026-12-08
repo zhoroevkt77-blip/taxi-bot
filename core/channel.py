@@ -62,6 +62,9 @@ def publish(text, links=None, photo=None):
     photo берилсе — sendPhoto, текст кол жазуу болуп кетет.
     photo — Telegram file_id же ачык URL (WhatsApp'тан келген).
     """
+    # v281: канал өчүрүлдү — Railway'де CHANNEL_ON=1 болсо гана чыгат
+    if os.environ.get("CHANNEL_ON", "0").strip() != "1":
+        return None
     if not BOT_TOKEN or not CHANNEL_ID:
         print("ℹ️ Канал өчүк: BOT_TOKEN же CHANNEL_ID коюлган эмес.")
         return None
