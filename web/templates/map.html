@@ -213,6 +213,23 @@
   .mp-flip:active { transform: translateX(-50%) scale(.96); }
   .mp-flip i { font-style: normal; background: #ffc61a; color: #16161a; border-radius: 999px; padding: 1px 9px;
                font-size: 13.5px; }
+  /* v256: азыр жөнөгөн жүргүнчү — адам */
+  .mp-px { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px;
+           transform: translate(calc(-1 * var(--s) / 2), -50%); cursor: pointer; }
+  .mp-px .pp { position: relative; width: var(--s); height: var(--s); border-radius: 50%; background: #fff;
+               box-shadow: 0 0 0 3px #1fbf5b, 0 3px 10px rgba(0,0,0,.3); flex: 0 0 auto;
+               display: flex; align-items: center; justify-content: center; }
+  .mp-px .pp img.u { width: 88%; height: 88%; border-radius: 50%; }
+  .mp-px .pp::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 3px solid #1fbf5b;
+                      opacity: 0; animation: pxRing 2s infinite; }
+  @keyframes pxRing { 0% { transform: scale(.7); opacity: .8; } 100% { transform: scale(1.25); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .mp-px .pp::after { animation: none; } }
+  .mp-px .pp img.b { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%;
+                     background: #fff; padding: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .mp-px .lb { background: #1fbf5b; color: #fff; font-weight: 800; font-size: 12.5px; padding: 3px 9px;
+               border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .mp-px.on .pp { box-shadow: 0 0 0 3px #16161a, 0 3px 10px rgba(0,0,0,.3); }
+  .mp-px.on .lb { background: #16161a; color: #ffc61a; }
   /* v255: беттин аталышы */
   .mp-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px;
            background: var(--card, #fff); border-radius: 16px; padding: 8px 12px 8px 16px;
@@ -332,6 +349,7 @@
     lago: {{ t('мүн мурун жаңыланды', 'мин назад обновлено')|tojson }},
     lon: {{ t('онлайн', 'на линии')|tojson }},
     nowB: {{ t('Азыр жөнөйт', 'Выезжает сейчас')|tojson }},   /* v249 */
+    ppl: {{ t('киши', 'чел.')|tojson }},   /* v256 */
     nowD: {{ t('Азыр жөнөөчү айдоочулар', 'Водители, выезжающие сейчас')|tojson }},
     nowP: {{ t('Азыр жөнөөчү жүргүнчүлөр', 'Пассажиры, выезжающие сейчас')|tojson }},   /* v254 */
     vMap: {{ t('Карта', 'Карта')|tojson }}, vList: {{ t('Тизме', 'Список')|tojson }},   /* v244 */
@@ -634,7 +652,7 @@
 
   function groups() {
     var g = {};
-    DATA.filter(function (x) { return pass(x) && !x.live; }).forEach(function (x) {   // v233
+    DATA.filter(function (x) { return pass(x) && !x.live && !(ROLE === 'passenger' && x.now); }).forEach(function (x) {   // v233, v256
       var k = key(x);
       (g[k] = g[k] || { lat: x.lat, lon: x.lon, name: x.from, items: [] }).items.push(x);
     });
@@ -705,6 +723,40 @@
         .addTo(layer);
     });
     drawLive();      // v237
+    drawPax();       // v256
+  }
+
+  // v256: азыр жөнөгөн жүргүнчүлөр — адамдын сүрөтү (бир жерде бир нечөө болсо — тегерете тизилет)
+  var paxLayer = L.layerGroup().addTo(map);
+  function drawPax() {
+    paxLayer.clearLayers();
+    if (ROLE !== 'passenger') return;
+    var lvl = map.getZoom() >= map.getMinZoom() + 1.5;
+    var xs = DATA.filter(function (x) { return x.now && pass(x) && x.lat != null; });
+    var byPt = {};
+    xs.forEach(function (x) { var k = x.lat.toFixed(3) + ',' + x.lon.toFixed(3); (byPt[k] = byPt[k] || []).push(x); });
+    Object.keys(byPt).forEach(function (k) {
+      var g = byPt[k];
+      g.forEach(function (x, i) {
+        var ll = L.latLng(x.lat, x.lon);
+        if (g.length > 1) {                          // бири-бирин баспасын
+          var step = (lvl ? 44 : 30) + 10;            // үстү-үстүнө, жазуулары оң жакта
+          var pt = map.latLngToLayerPoint(ll).add([0, (i - (g.length - 1) / 2) * step]);
+          ll = map.layerPointToLatLng(pt);
+        }
+        var on = !!(PICK && PICK.id === x.id), S = lvl ? 44 : 30;
+        var bag = x.bag && !/жок|нет/i.test(x.bag);
+        var nm = (x.name || '') + (x.people ? ' · ' + x.people + ' ' + T.ppl : '');
+        var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
+          html: '<div class="mp-px' + (on ? ' on' : '') + '" style="--s:' + S + 'px"><span class="pp">'
+                + '<img class="u" src="/static/p_user.webp?v=1" alt="">'
+                + (bag ? '<img class="b" src="/static/r_bag.webp" alt="">' : '') + '</span>'
+                + (lvl || on ? '<span class="lb">' + esc(nm || T.nowB) + '</span>' : '') + '</div>' });
+        L.marker(ll, { icon: ic, zIndexOffset: on ? 2100 : 1100 }).on('click', function () {
+          SEL = null; PICK = x; render();
+        }).addTo(paxLayer);
+      });
+    });
   }
 
   // v237: онлайн таксилер — өзүнчө катмарда; жаңы жерге 1.5 сек ичинде жылып барат.
@@ -912,6 +964,7 @@
       document.querySelectorAll('#mpRole button').forEach(function (x) { x.classList.toggle('on', x === b); });
       ROLE = b.dataset.r; SEL = null; PICK = null;
       liveLayer.clearLayers(); LMK = {};         // v237
+      paxLayer.clearLayers();                    // v256
       load();
     });
   });
