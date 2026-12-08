@@ -59,11 +59,11 @@ def show_my_posts(messenger, msg, account, role):
             # убакытты өзгөртө алат — жарыяны кайра жазуунун кереги жок.
             btns.append(Button("👥 Бош орун", f"sd:{p['id']}"))
             btns.append(Button("⏰ Убакыт", f"tw:{p['id']}"))
-            btns.append(Button("🗺 Жүргүнчүлөрдү чогултуу", f"pku:start:{p['id']}"))
+            # v280: «Жүргүнчүлөрдү чогултуу» баскычы алынды
         btns.append(Button("❌ Өчүрүү", f"del:{p['id']}"))
         # Айдоочуда: орун+убакыт катар, андан кийин чогултуу, өчүрүү
-        if len(btns) == 4:
-            kb = Keyboard(rows=[[btns[0], btns[1]], [btns[2]], [btns[3]]])
+        if len(btns) == 3:
+            kb = Keyboard(rows=[[btns[0], btns[1]], [btns[2]]])
         else:
             kb = Keyboard.from_flat(btns)
         _say(messenger, msg, account,

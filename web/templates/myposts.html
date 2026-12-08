@@ -89,10 +89,7 @@
     {% if p.role == 'driver' %}
       <button type="button" data-act="seats" data-id="{{ p.id }}">👥 {{ t('Бош орун', 'Места') }}</button>
       <button type="button" data-act="time" data-id="{{ p.id }}">⏰ {{ t('Убакыт', 'Время') }}</button>
-      {% set pkn = pk_counts.get(p.id) or 0 %}
-      <button type="button" data-act="pickup" data-id="{{ p.id }}"
-              class="{{ 'has' if pkn else '' }}" style="flex:1 1 100%">
-        🗺 {{ t('Жүргүнчүлөрдү чогултуу', 'Сбор пассажиров') }}{% if pkn %}<span class="mp-n">{{ pkn }}</span>{% endif %}</button>
+      {# v280: «Жүргүнчүлөрдү чогултуу» алынды #}
     {% endif %}
     <button type="button" class="del" data-act="del" data-id="{{ p.id }}" style="flex:1 1 100%">
       ❌ {{ t('Өчүрүү', 'Удалить') }}</button>
