@@ -589,7 +589,9 @@
 
   /* ---- Ички беттер ---- */
   .page-head { padding: 16px 0 16px; }
-  .page-head h1 { font-size: 28px; margin: 0 0 8px; font-weight: 900; letter-spacing: -.7px; }
+  .page-head h1 { font-size: 28px; margin: 0 0 8px; font-weight: 900; letter-spacing: -.7px;
+                  display: flex; align-items: center; gap: 10px; line-height: 1.15; }   /* v272 */
+  .page-head h1 img.hi { width: 42px; height: 42px; object-fit: contain; flex: 0 0 auto; }
   .lead { color: var(--grey); font-size: 15px; line-height: 1.55; margin: 0; }
 
   .big-btn {

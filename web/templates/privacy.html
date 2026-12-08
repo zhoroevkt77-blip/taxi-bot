@@ -13,8 +13,9 @@
             border-radius:14px;background:#16161a;color:#fff;text-decoration:none}
   .pv .lk a.w{background:#fff;color:#16161a;box-shadow:inset 0 0 0 2px #FFD400}
 </style>
+<a class="back" href="/me?lang={{ lang }}">← {{ t('Кабинет', 'Кабинет') }}</a>
 <div class="pv">
-  <h1>{{ t('Купуялык саясаты', 'Политика конфиденциальности') }}</h1>
+  <div class="page-head" style="padding-bottom:4px"><h1><img class="hi" src="/static/p_c_shield.webp?v=1" alt="">{{ t('Купуялык саясаты', 'Политика конфиденциальности') }}</h1></div>
   <p class="sub">Такси ТАП! Регион · {{ t('Жаңыланды', 'Обновлено') }}: 08.12.2026</p>
   <div class="bd">{{ body|safe }}</div>
   <div class="lk">
