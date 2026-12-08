@@ -728,7 +728,7 @@
 
   /* ---- Шаарлардын тизмеси (сервер берген) ---- */
   var CITIES = [
-    {% for o in oblast_list %}{% for key, label in all_cities.get(o, []) %}
+    {% for o in oblast_list if not o.startswith('Бишкек') %}{% for key, label in all_cities.get(o, []) %}{# v282 #}
     {o: {{ o|tojson }}, v: {{ label|tojson }}},{% endfor %}{% endfor %}
   ];
 
