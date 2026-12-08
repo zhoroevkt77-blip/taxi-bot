@@ -1194,6 +1194,9 @@ def map_page():
 
 
 # v249: «Азыр жөнөйт» — онлайн, «Азыр» деп жазган же бүгүн бир сааттын ичинде чыгат
+NOW_HOURS = 3      # v263
+
+
 def _is_now(p, live=None):
     if live:
         return True
@@ -1202,7 +1205,11 @@ def _is_now(p, live=None):
         return False
     tt = str(p.get("time_text") or "").strip().lower()
     if tt in ("азыр", "сейчас"):
-        return True
+        # v263: «Азыр» — жарыяланган убактан NOW_HOURS саатка гана
+        try:
+            return datetime.utcnow() - _as_dt(p.get("created_at")) <= timedelta(hours=NOW_HOURS)
+        except Exception:
+            return True
     mm = re.match(r"^(\d{1,2})[:.](\d{2})$", tt)
     if not mm:
         return False
