@@ -2296,7 +2296,10 @@ def help_page():
                                 FAQ_PRIVACY, DRIVER_SAFETY,
                                 FAQ_PICKUP, FAQ_PICKUP_RU,
                                 FAQ_AIR, FAQ_AIR_RU)   # v153
+        from core.texts import HELP_NEWS, HELP_NEWS_RU          # v275
         blocks = [
+            (_t("🆕 Жаңылыктар", "🆕 Что нового"),
+             HELP_NEWS_RU if lang == "ru" else HELP_NEWS),
             (_t("📖 Нускама", "📖 Инструкция"), tr_render(GUIDE, lang)),
             (_t("➕ Жарыя кантип берем?", "➕ Как дать объявление?"),
              tr_render(FAQ_HOWTO, lang)),
