@@ -2639,6 +2639,91 @@ def _oops(e):
 # берилиши керек: service worker өз папкасынан жогорку беттерди
 # башкара албайт. Ошондуктан өзүнчө жол жазабыз.
 
+# ============ v257: Play Market ============
+# Android тиркемеси (TWA) сайттын өзүн ачат. Google сайт менен
+# тиркеме бир ээге таандык экенин ушул файл аркылуу текшерет.
+# Railway өзгөрмөлөрү:
+#   TWA_PACKAGE — тиркеменин пакет аты (мис. kg.taxitap.region)
+#   TWA_SHA256  — кол коюу ачкычынын SHA-256 изи (бир нечесин
+#                 үтүр менен жазса болот: өзүңүздүкү + Google Play'дики)
+
+@app.route("/.well-known/assetlinks.json")
+def assetlinks():
+    pkg = (os.environ.get("TWA_PACKAGE") or "kg.taxitap.region").strip()
+    fps = [x.strip().upper() for x in
+           (os.environ.get("TWA_SHA256") or "").split(",") if x.strip()]
+    data = []
+    if fps:
+        data = [{
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {"namespace": "android_app",
+                       "package_name": pkg,
+                       "sha256_cert_fingerprints": fps},
+        }]
+    resp = make_response(json.dumps(data, ensure_ascii=False, indent=2))
+    resp.headers["Content-Type"] = "application/json"
+    resp.headers["Cache-Control"] = "public, max-age=300"
+    return resp
+
+
+@app.route("/privacy")
+def privacy_page():
+    """Купуялык саясаты — Play Market ушул шилтемени талап кылат."""
+    lang = _lang()
+    try:
+        from core.texts import FAQ_PRIVACY
+        body = tr_render(FAQ_PRIVACY, lang)
+    except Exception as e:
+        print("[web] купуялык тексти:", e)
+        body = ""
+    html = render_template("privacy.html", body=body, **_base_ctx())
+    return _with_lang(make_response(html))
+
+
+_DEL_HITS = {}
+
+
+@app.route("/delete-account", methods=["GET", "POST"])
+def delete_account_page():
+    """Аккаунтту өчүрүү өтүнмөсү. Өтүнмө админдин Telegram'ына барат."""
+    me = current_account()
+    st = request.args.get("st") or ""
+    if request.method == "POST":
+        if not me:
+            return redirect("/login?lang=" + _lang())
+        if request.form.get("sure") != "1":
+            return redirect("/delete-account?lang=%s&st=sure" % _lang())
+        aid = me.get("account_id")
+        now = _time.time()
+        if now - _DEL_HITS.get(aid, 0) > 3600:
+            _DEL_HITS[aid] = now
+            try:
+                from core import admin as _adm
+                chat = _adm._admin_chat_id()
+                if chat:
+                    _adm._tg_send(chat, (
+                        "🗑 <b>Аккаунтту өчүрүү өтүнмөсү</b> (сайт)\n\n"
+                        "ID: <code>%s</code>\nНомер: <code>%s</code>\n"
+                        "Аты: %s\n\n7 күндүн ичинде өчүрүңүз." % (
+                            aid, me.get("verified_phone") or "—",
+                            (me.get("first_name") or "—")
+                            .replace("<", "").replace(">", ""))))
+            except Exception as e:
+                print("[web] өчүрүү өтүнмөсү:", e)
+        return redirect("/delete-account?lang=%s&st=ok" % _lang())
+    html = render_template("delete_account.html", st=st,
+                           support=_support_contact(), **_base_ctx())
+    return _with_lang(make_response(html))
+
+
+def _support_contact():
+    try:
+        from core.texts import SUPPORT_CONTACT
+        return SUPPORT_CONTACT
+    except Exception:
+        return ""
+
+
 @app.route("/manifest.json")
 def manifest():
     """Тиркеменин аты, түсү, иконкалары."""

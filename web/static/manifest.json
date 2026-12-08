@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Такси ТАП! Регион — такси жарыялары",
   "short_name": "ТАП! Регион",
   "description": "Кыргызстан боюнча айдоочулар менен жүргүнчүлөрдү байланыштырган акылдуу сервис.",
@@ -10,7 +11,10 @@
   "theme_color": "#16161a",
   "lang": "ky",
   "dir": "ltr",
-  "categories": ["travel", "navigation"],
+  "categories": [
+    "travel",
+    "navigation"
+  ],
   "icons": [
     {
       "src": "/static/icon-192.png",
@@ -30,5 +34,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "prefer_related_applications": false
 }

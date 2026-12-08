@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{# v257: купуялык саясаты — Play Market үчүн #}
+{% block title %}{{ t('Купуялык саясаты', 'Политика конфиденциальности') }} — Такси ТАП! Регион{% endblock %}
+{% block content %}
+<style>
+  .pv{max-width:720px;margin:0 auto;padding:4px 2px 32px;line-height:1.55;font-size:16px}
+  .pv h1{font-size:28px;font-weight:900;letter-spacing:-.4px;margin:6px 0 4px}
+  .pv .sub{color:#6b6b76;font-size:14px;margin:0 0 18px}
+  .pv .bd{white-space:pre-line;background:#fff;border:1.5px solid #E3E8F0;
+          border-radius:18px;padding:16px 16px 6px}
+  .pv .lk{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .pv .lk a{flex:1 1 200px;text-align:center;font-weight:800;padding:13px 14px;
+            border-radius:14px;background:#16161a;color:#fff;text-decoration:none}
+  .pv .lk a.w{background:#fff;color:#16161a;box-shadow:inset 0 0 0 2px #FFD400}
+</style>
+<div class="pv">
+  <h1>{{ t('Купуялык саясаты', 'Политика конфиденциальности') }}</h1>
+  <p class="sub">Такси ТАП! Регион · {{ t('Жаңыланды', 'Обновлено') }}: 08.12.2026</p>
+  <div class="bd">{{ body|safe }}</div>
+  <div class="lk">
+    <a class="w" href="/help?lang={{ lang }}">{{ t('Жардам', 'Помощь') }}</a>
+    <a href="/delete-account?lang={{ lang }}">{{ t('Аккаунтту өчүрүү', 'Удалить аккаунт') }}</a>
+  </div>
+</div>
+{% endblock %}

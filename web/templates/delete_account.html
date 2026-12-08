@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{# v257: аккаунтту өчүрүү — Play Market үчүн #}
+{% block title %}{{ t('Аккаунтту өчүрүү', 'Удаление аккаунта') }} — Такси ТАП! Регион{% endblock %}
+{% block content %}
+<style>
+  .da{max-width:620px;margin:0 auto;padding:4px 2px 32px;font-size:16px;line-height:1.55}
+  .da h1{font-size:28px;font-weight:900;letter-spacing:-.4px;margin:6px 0 10px}
+  .da .card{background:#fff;border:1.5px solid #E3E8F0;border-radius:18px;padding:16px;margin-bottom:14px}
+  .da ul{margin:6px 0 0;padding-left:20px}
+  .da .ok{background:#EAF8EE;border-color:#9BD8AE}
+  .da .warn{background:#FFF7D6;border-color:#FFD400}
+  .da label{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px;font-weight:600}
+  .da input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}
+  .da button,.da .btn{display:block;width:100%;text-align:center;font:inherit;font-weight:800;
+     padding:14px;border-radius:14px;border:0;background:#E5484D;color:#fff;text-decoration:none}
+  .da .btn.dk{background:#16161a}
+  .da small{color:#6b6b76}
+</style>
+<div class="da">
+  <h1>{{ t('Аккаунтту өчүрүү', 'Удаление аккаунта') }}</h1>
+
+  {% if st == 'ok' %}
+  <div class="card ok">
+    <b>{{ t('Өтүнмөңүз кабыл алынды.', 'Заявка принята.') }}</b><br>
+    {{ t('7 күндүн ичинде аккаунтуңуз жана бардык жарыяларыңыз өчүрүлөт.',
+         'В течение 7 дней ваш аккаунт и все объявления будут удалены.') }}
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <b>{{ t('Эмне өчөт:', 'Что удаляется:') }}</b>
+    <ul>
+      <li>{{ t('телефон номериңиз жана атыңыз', 'ваш номер телефона и имя') }}</li>
+      <li>{{ t('профиль сүрөтүңүз', 'фото профиля') }}</li>
+      <li>{{ t('бардык жарыяларыңыз жана тандалгандарыңыз', 'все ваши объявления и избранное') }}</li>
+      <li>{{ t('картадагы жайгашкан жериңиз', 'ваше местоположение на карте') }}</li>
+      <li>{{ t('кабарларга жазылууларыңыз', 'подписки на уведомления') }}</li>
+    </ul>
+    <small>{{ t('Төлөм чектери мыйзам боюнча 1 жылга чейин сакталышы мүмкүн.',
+                'Чеки об оплате могут храниться до 1 года по закону.') }}</small>
+  </div>
+
+  {% if st != 'ok' %}
+    {% if me %}
+    <form class="card warn" method="post" action="/delete-account?lang={{ lang }}">
+      <label><input type="checkbox" name="sure" value="1" required>
+        {{ t('Аккаунтумду биротоло өчүрүүнү каалайм. Кайра калыбына келбей турганын түшүнөм.',
+             'Хочу удалить аккаунт навсегда. Понимаю, что восстановить его нельзя.') }}</label>
+      <button type="submit">{{ t('Өчүрүү өтүнмөсүн жөнөтүү', 'Отправить заявку на удаление') }}</button>
+    </form>
+    {% else %}
+    <div class="card">
+      {{ t('Өтүнмө берүү үчүн номериңиз менен кириңиз.', 'Чтобы отправить заявку, войдите по номеру.') }}
+      <div style="height:12px"></div>
+      <a class="btn dk" href="/login?lang={{ lang }}">{{ t('Кирүү', 'Войти') }}</a>
+    </div>
+    {% endif %}
+  {% endif %}
+
+  {% if support %}
+  <div class="card">
+    {{ t('Же колдоо кызматына Telegram аркылуу жазыңыз:', 'Или напишите в поддержку в Telegram:') }}
+    <b>{{ support }}</b>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
