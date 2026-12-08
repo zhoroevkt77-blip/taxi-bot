@@ -2652,6 +2652,17 @@ def assetlinks():
     pkg = (os.environ.get("TWA_PACKAGE") or "kg.taxitap.region").strip()
     fps = [x.strip().upper() for x in
            (os.environ.get("TWA_SHA256") or "").split(",") if x.strip()]
+    # v258: GitHub курган ачкычтын изи — twa/sha256.txt
+    try:
+        _f = os.path.join(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))), "twa", "sha256.txt")
+        with open(_f, encoding="utf-8") as _h:
+            for _x in _h.read().replace(",", " ").split():
+                _x = _x.strip().upper()
+                if _x and _x not in fps:
+                    fps.append(_x)
+    except Exception:
+        pass
     data = []
     if fps:
         data = [{

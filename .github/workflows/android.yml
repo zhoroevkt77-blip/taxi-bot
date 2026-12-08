@@ -1,0 +1,107 @@
+# v258: Android тиркемесин (Play Market үчүн) GitHub'дун өзүндө жасайт.
+# Иштетүү: GitHub → Actions → «Android tirkeme» → Run workflow.
+# Керек: Settings → Secrets → Actions → TWA_KS_PASS (ачкычтын сырсөзү).
+name: Android tirkeme
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      P: ${{ secrets.TWA_KS_PASS }}
+      VCODE: ${{ github.run_number }}
+      VNAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Сырсөздү текшерүү
+        run: |
+          if [ ${#P} -lt 6 ]; then
+            echo "::error::TWA_KS_PASS секрети жок же 6 белгиден кыска. Settings → Secrets and variables → Actions → New repository secret"
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Кол коюу ачкычы
+        run: |
+          cd twa
+          if [ -f upload.jks.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:P -in upload.jks.enc -out upload.jks \
+              || { echo "::error::Сырсөз туура эмес — ачкыч ачылган жок"; exit 1; }
+            echo "Эски ачкыч колдонулду"
+          else
+            keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass "$P" -keypass "$P" \
+              -dname "CN=Taxi TAP Region, OU=Mobile, O=Taxi TAP, L=Bishkek, C=KG"
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:P -in upload.jks -out upload.jks.enc
+            echo "Жаңы ачкыч түзүлдү"
+          fi
+          keytool -list -v -keystore upload.jks -alias upload -storepass "$P" \
+            | grep -m1 "SHA256:" | sed 's/.*SHA256: *//' | tr -d ' \r' > sha256.txt
+          echo "SHA256: $(cat sha256.txt)"
+
+      - name: Долбоорду түзүү (Bubblewrap)
+        run: |
+          cd twa
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @bubblewrap/core@1
+          node build.js
+
+      - name: Gradle менен куруу
+        run: |
+          cd twa/app-src
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+
+      - name: Кол коюу
+        run: |
+          cd twa/app-src
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          mkdir -p ../out
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore ../upload.jks \
+            -storepass "$P" -keypass "$P" -signedjar ../out/taxi-tap-region.aab \
+            app/build/outputs/bundle/release/app-release.aab upload
+          "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
+          "$BT/apksigner" sign --ks ../upload.jks --ks-key-alias upload \
+            --ks-pass env:P --key-pass env:P --out ../out/taxi-tap-region.apk /tmp/aligned.apk
+          cp ../sha256.txt ../out/
+          ls -la ../out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taxi-tap-region-${{ github.run_number }}
+          path: twa/out/*
+          retention-days: 30
+
+      - name: Ачкычты (шифрленген) жана SHA256'ны репого сактоо
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add twa/upload.jks.enc twa/sha256.txt
+          git diff --cached --quiet || { git commit -m "TWA: achkych jana SHA256"; git push; }
+
+      - name: Жыйынтык
+        run: |
+          {
+            echo "## ✅ Тиркеме даяр (версия $VNAME, код $VCODE)"
+            echo ""
+            echo "Ылдыйдагы **Artifacts** бөлүмүнөн жүктөп алыңыз:"
+            echo "- \`taxi-tap-region.aab\` — Play Console'го жүктөлөт"
+            echo "- \`taxi-tap-region.apk\` — телефонго орнотуп сынап көрүү үчүн"
+            echo ""
+            echo "SHA256: \`$(cat twa/sha256.txt)\`"
+          } >> "$GITHUB_STEP_SUMMARY"

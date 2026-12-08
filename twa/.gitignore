@@ -1,0 +1,8 @@
+# v258: эч качан репого кирбесин
+upload.jks
+app-src/
+node_modules/
+out/
+package.json
+package-lock.json
+twa-manifest.json
