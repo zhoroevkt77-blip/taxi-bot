@@ -176,10 +176,10 @@
 {% endif %}
 
 <div class="mx-tiles">
-  <a class="mx-tile" href="/myposts?lang={{ lang }}">
-    {% if pk_total %}<span class="mx-n">{{ pk_total }}</span>{% endif %}
-    <img class="px" src="/static/p_n_trips.webp?v=1" alt="" width="48" height="48">
-    <span>{{ t('Жарыяларым', 'Мои объявл.') }}</span>
+  {# v260: Онлайн болуу — плиткага #}
+  <a class="mx-tile" href="/online?lang={{ lang }}">
+    <img class="px" src="/static/r_car.webp" alt="" width="48" height="48">
+    <span>{{ t('Онлайн болуу', 'На линию') }}</span>
   </a>
   <a class="mx-tile" href="/post?lang={{ lang }}">
     <img class="px" src="/static/p_ci_edit.webp?v=1" alt="" width="48" height="48">
@@ -196,10 +196,12 @@
 </div>
 
 {# v233 #}
-<a class="mx-row" href="/online?lang={{ lang }}">
-  <img class="px" src="/static/r_car.webp" alt="" width="48" height="48">
-  <div class="t"><b>🟢 {{ t('Онлайн болуу', 'Выйти на линию') }}</b>
-    <small>{{ t('Айдоочулар үчүн — картада азыркы ордуңузда көрүнөсүз', 'Для водителей — вы видны на карте') }}</small></div>
+{# v260: Жарыяларым — чоң сапка #}
+<a class="mx-row" href="/myposts?lang={{ lang }}">
+  <img class="px" src="/static/p_n_trips.webp?v=1" alt="" width="48" height="48">
+  <div class="t"><b>{{ t('Жарыяларым', 'Мои объявления') }}</b>
+    <small>{{ t('Көрүү, оңдоо, өчүрүү', 'Просмотр, изменение, удаление') }}</small></div>
+  {% if pk_total %}<span style="min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#E5484D;color:#fff;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center">{{ pk_total }}</span>{% endif %}
   <span class="ch">›</span>
 </a>
 
