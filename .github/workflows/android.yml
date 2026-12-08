@@ -80,6 +80,8 @@ jobs:
             --ks-pass env:P --key-pass env:P --out ../out/taxi-tap-region.apk /tmp/aligned.apk
           cp ../sha256.txt ../out/
           ls -la ../out
+          echo "----- APK уруксаттары -----"
+          "$BT/aapt2" dump permissions ../out/taxi-tap-region.apk || "$BT/aapt" dump permissions ../out/taxi-tap-region.apk || true
 
       - uses: actions/upload-artifact@v4
         with:
