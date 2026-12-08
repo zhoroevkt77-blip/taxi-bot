@@ -140,7 +140,7 @@
 {% if now_n %}
 <a class="nowbar" href="/map?now=1{{ '&role=passenger' if role == 'passenger' else '' }}&lang={{ lang }}">
   <span class="nb-dot"></span>
-  <span class="nb-t">{{ t('Азыр жөнөйт', 'Выезжают сейчас') }}</span>
+  <span class="nb-t">{% if role == 'passenger' %}{{ t('Азыр жөнөөчү жүргүнчүлөр', 'Пассажиры, выезжающие сейчас') }}{% else %}{{ t('Азыр жөнөөчү айдоочулар', 'Водители, выезжающие сейчас') }}{% endif %}</span>{# v254 #}
   <span class="nb-n">{{ now_n }}</span>
   <span class="nb-go">{{ t('Картадан көрүү', 'На карте') }} ›</span>
 </a>

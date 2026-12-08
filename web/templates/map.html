@@ -213,12 +213,21 @@
   .mp-flip:active { transform: translateX(-50%) scale(.96); }
   .mp-flip i { font-style: normal; background: #ffc61a; color: #16161a; border-radius: 999px; padding: 1px 9px;
                font-size: 13.5px; }
+  /* v255: беттин аталышы */
+  .mp-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+           background: var(--card, #fff); border-radius: 16px; padding: 8px 12px 8px 16px;
+           box-shadow: 0 3px 12px rgba(0,0,0,.15); }
+  .mp-hd h1 { margin: 0; font-size: clamp(18px, 5.2vw, 22px); font-weight: 900; letter-spacing: -.5px;
+              line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp-hdn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; background: #1fbf5b; color: #fff;
+            font-weight: 900; font-size: 16px; border-radius: 999px; padding: 4px 12px 4px 9px; }
+  .mp-hdn::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #fff; }
   /* v249: «Азыр жөнөйт» которгучу */
   .mp-now { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-radius: 16px;
             background: var(--card, #fff); color: var(--ink, #16161a); font: inherit; font-weight: 900;
             font-size: 15.5px; padding: 8px 12px; min-height: 46px; cursor: pointer;
             box-shadow: 0 3px 10px rgba(0,0,0,.15); text-align: left; }
-  .mp-now .t { flex: 1; }
+  .mp-now .t { flex: 1; line-height: 1.2; }
   .mp-now .k { background: #e7f8ee; color: #128a40; border-radius: 999px; padding: 1px 10px; font-size: 14px; }
   .mp-now .sw { position: relative; width: 44px; height: 26px; border-radius: 13px; background: #dcdce1;
                 flex: 0 0 auto; transition: background .2s; }
@@ -261,6 +270,10 @@
 {# v244: бүт экран — карта же тизме #}
 <div class="mp-app" id="mpApp">
   <div class="mp-top" id="mpTop">
+    <div class="mp-hd">{# v255 #}
+      <h1>{{ t('Онлайн: азыр жөнөөчүлөр', 'Онлайн: выезжают сейчас') }}</h1>
+      <span class="mp-hdn" id="mpHdN" title="{{ t('Азыр онлайн жана азыр жөнөгөндөр', 'На линии и выезжают сейчас') }}">0</span>
+    </div>
     <div class="mp-role" id="mpRole">
       <button type="button" data-r="driver" class="on"><img class="ri car" src="/static/r_car.webp" alt="" width="46" height="28"><span class="rl">{{ t('Айдоочулар', 'Водители') }} <span class="n" id="nD"></span></span></button>
       <button type="button" data-r="passenger"><img class="ri bag" src="/static/r_bag.webp" alt="" width="28" height="28"><span class="rl">{{ t('Жүргүнчүлөр', 'Пассажиры') }} <span class="n" id="nP"></span></span></button>{# v247 #}
@@ -271,7 +284,7 @@
       <button type="button" data-f="from"><img class="ci" src="/static/p_ph_bish.webp?v=1" alt=""><span class="nm">{{ t('Бишкектен кайткандар', 'Едут из Бишкека') }}</span> <span class="c"></span></button>{# v245, v247 #}
     </div>
     <button type="button" class="mp-now" id="mpNow" aria-pressed="false">{# v249 #}
-      <span class="sw"><i></i></span><span class="t">🟢 {{ t('Азыр жөнөйт', 'Выезжают сейчас') }}</span>
+      <span class="sw"><i></i></span><span class="t" id="mpNowT">🟢 {{ t('Азыр жөнөөчү айдоочулар', 'Водители, выезжающие сейчас') }}</span>{# v254 #}
       <span class="k" id="mpNowN">0</span>
     </button>
   </div>
@@ -319,6 +332,8 @@
     lago: {{ t('мүн мурун жаңыланды', 'мин назад обновлено')|tojson }},
     lon: {{ t('онлайн', 'на линии')|tojson }},
     nowB: {{ t('Азыр жөнөйт', 'Выезжает сейчас')|tojson }},   /* v249 */
+    nowD: {{ t('Азыр жөнөөчү айдоочулар', 'Водители, выезжающие сейчас')|tojson }},
+    nowP: {{ t('Азыр жөнөөчү жүргүнчүлөр', 'Пассажиры, выезжающие сейчас')|tojson }},   /* v254 */
     vMap: {{ t('Карта', 'Карта')|tojson }}, vList: {{ t('Тизме', 'Список')|tojson }},   /* v244 */
     sOn: {{ t('онлайн айдоочу', 'водителей на линии')|tojson }}, sObl: {{ t('облуста', 'в областях')|tojson }},   /* v237 */
     kg: {{ t('Кыргызстан', 'Кыргызстан')|tojson }}, obls: {{ t('Облустар', 'Области')|tojson }},
@@ -608,6 +623,8 @@
     document.getElementById('mpNowN').textContent = nn;
     nb.classList.toggle('on', NOW); nb.classList.toggle('z', !nn && !NOW);
     nb.setAttribute('aria-pressed', NOW ? 'true' : 'false');
+    document.getElementById('mpHdN').textContent = DATA.filter(function (x) { return x.now; }).length;   // v255
+    document.getElementById('mpNowT').textContent = '🟢 ' + (ROLE === 'passenger' ? T.nowP : T.nowD);   // v254
     document.querySelectorAll('#mpAir button').forEach(function (b) {
       b.querySelector('.c').textContent =
         DATA.filter(function (x) { return x.air === b.dataset.a; }).length;
