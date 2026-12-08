@@ -160,6 +160,7 @@
   .mp-stat span b { font-weight: 900; }
   .mp-stat[hidden] { display: none; }
   .mp-lx { position: absolute; left: 0; top: 0; }
+  .mp-lx.old .mp-tx { opacity: .55; filter: grayscale(.5); }   /* v265 */
   .mp-lx .mp-tx { position: absolute; transform: translate(-50%, -50%); }
   .mp-lx .mp-tx::before { inset: 15%; }
   .mp-lx .mp-nm { position: absolute; left: 16px; top: -30px; background: #1fbf5b; color: #fff; }
@@ -784,8 +785,10 @@
     xs.forEach(function (x) {
       var on = !!(PICK && PICK.id === x.id);
       var S = lvl === 3 ? 52 : lvl === 2 ? 34 : 24, sc = lvl === 3 ? .5 : lvl === 2 ? .32 : .22;
-      var nm = (x.car || x.name || T.live) + (x.seats ? ' · ' + x.seats : '');
-      var lab = on;
+      var old = (x.live_ago || 0) > 300;      // v265: 5 мүнөттөн ашык жаңырбаса
+      var nm = (x.car || x.name || T.live) + (x.seats ? ' · ' + x.seats : '')
+             + (old ? ' · 📍' + Math.round(x.live_ago / 60) + ' ' + T.lmin : '');
+      var lab = on || old;
       if (!on && lvl === 3) {          // жазуулар бири-бирин баспасын
         var p = map.latLngToContainerPoint([x.lat, x.lon]);
         var bx = [p.x + 14, p.y - 32, p.x + 30 + nm.length * 7.6, p.y - 8];
@@ -798,7 +801,7 @@
         var at = mk ? mk.getLatLng() : null;
         if (mk) liveLayer.removeLayer(mk);
         var ic = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0],
-          html: '<div class="mp-lx s' + lvl + (on ? ' on' : '') + '"><span class="mp-tx" style="width:' + S + 'px;height:' + S + 'px">'
+          html: '<div class="mp-lx s' + lvl + (on ? ' on' : '') + (old ? ' old' : '') + '"><span class="mp-tx" style="width:' + S + 'px;height:' + S + 'px">'
                 + taxi(sc, 0) + '</span>' + (lab ? '<span class="mp-nm">' + esc(nm) + '</span>' : '') + '</div>' });
         mk = L.marker(at || [x.lat, x.lon], { icon: ic, zIndexOffset: on ? 2000 : 1000 }).addTo(liveLayer);
         mk._k = k;
