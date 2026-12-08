@@ -1,0 +1,177 @@
+{# v270: «Кантип колдонобуз» — сторис-нускама (кабинетте) #}
+<div class="ts-box">
+  <div class="ts-lbl">{{ t('Кантип колдонобуз?', 'Как пользоваться?') }}</div>
+  <div class="ts-rings">
+    <button type="button" class="ts-ring" data-ts="drv">
+      <span class="ts-c"><i><img src="/static/r_car.webp" alt=""></i></span>{{ t('Айдоочуга', 'Водителю') }}</button>
+    <button type="button" class="ts-ring" data-ts="pax">
+      <span class="ts-c"><i><img src="/static/r_bag.webp" alt=""></i></span>{{ t('Жүргүнчүгө', 'Пассажиру') }}</button>
+  </div>
+</div>
+
+<div class="ts-st" id="tsSt" hidden>
+  <div class="ts-bars" id="tsBars"></div>
+  <div class="ts-who"><img src="/static/icon-192.png" alt=""><span id="tsWho"></span></div>
+  <button type="button" class="ts-x" id="tsX" aria-label="{{ t('Жабуу', 'Закрыть') }}">✕</button>
+  <div class="ts-chs" id="tsChs"></div>
+  <div class="ts-tap l" id="tsL"></div><div class="ts-tap r" id="tsR"></div>
+  <div class="ts-body" id="tsBody"></div>
+  <a class="ts-cta" id="tsCta" hidden></a>
+  <div class="ts-num" id="tsNum"></div>
+</div>
+
+<style>
+  .ts-box { background: var(--card, #fff); border-radius: 20px; box-shadow: var(--shadow, 0 4px 14px rgba(0,0,0,.06));
+            padding: 12px 14px 10px; margin: 0 0 12px; }
+  .ts-lbl { font-size: 14px; font-weight: 900; color: #16161a; margin: 0 0 8px; }
+  .ts-rings { display: flex; gap: 22px; }
+  .ts-ring { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none;
+             cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; color: #16161a; padding: 0; }
+  .ts-c { width: 70px; height: 70px; border-radius: 50%; padding: 3px; display: block;
+          background: conic-gradient(#ffc61a, #ff8a00, #1fbf5b, #ffc61a); }
+  .ts-c i { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+            border-radius: 50%; background: #fff; border: 3px solid #fff; box-sizing: border-box; overflow: hidden; }
+  .ts-c img { width: 58px; height: 58px; object-fit: contain; }
+  .ts-ring.seen .ts-c { background: #d9d9de; }
+  .ts-st { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; color: #16161a;
+           background: radial-gradient(120% 70% at 50% 30%, #fff6cf 0%, #fffdf6 55%, #fff 100%);
+           padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .ts-st[hidden] { display: none; }
+  .ts-bars { display: flex; gap: 4px; padding: 12px 14px 0; }
+  .ts-bars div { flex: 1; height: 4px; border-radius: 3px; background: rgba(22,22,26,.13); overflow: hidden; }
+  .ts-bars i { display: block; height: 100%; width: 0; background: #16161a; }
+  .ts-who { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; padding: 12px 64px 0 16px; }
+  .ts-who img { width: 30px; height: 30px; border-radius: 8px; }
+  .ts-x { position: absolute; right: 12px; top: calc(24px + env(safe-area-inset-top, 0px)); width: 42px; height: 42px;
+          border-radius: 50%; border: 0; background: rgba(22,22,26,.08); font-size: 20px; cursor: pointer; z-index: 3; color: #16161a; }
+  .ts-chs { display: flex; gap: 8px; justify-content: center; padding: 12px 14px 0; position: relative; z-index: 3; }
+  .ts-chs button { border: 0; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 800;
+                   background: rgba(22,22,26,.07); color: #16161a; cursor: pointer; }
+  .ts-chs button.on { background: #16161a; color: #ffc61a; }
+  .ts-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+             padding: 8px 22px; text-align: center; gap: 14px; max-width: 520px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+  .ts-body h2 { font-size: 23px; line-height: 1.2; margin: 0; font-weight: 900; letter-spacing: -.02em; }
+  .ts-body p { margin: 0; font-size: 16px; line-height: 1.45; color: #45454d; }
+  .ts-pic { width: 72%; max-width: 280px; max-height: 190px; object-fit: contain; }
+  .ts-num { font-weight: 800; color: #888; font-size: 14px; padding: 0 0 16px; text-align: center; }
+  .ts-num b { color: #16161a; }
+  .ts-tap { position: absolute; top: 120px; bottom: 90px; width: 35%; z-index: 2; }
+  .ts-tap.l { left: 0; } .ts-tap.r { right: 0; }
+  .ts-cta { display: block; width: calc(100% - 36px); max-width: 480px; box-sizing: border-box; margin: 0 auto 12px; border-radius: 18px;
+            padding: 16px; background: #ffc61a; font-weight: 900; font-size: 17px; color: #16161a; text-align: center;
+            text-decoration: none; position: relative; z-index: 4; box-shadow: 0 8px 22px rgba(255,198,26,.45); }
+  .ts-cta[hidden] { display: none; }
+  .ts-mini { width: 100%; background: #fff; border-radius: 18px; box-shadow: 0 8px 26px rgba(0,0,0,.09); padding: 12px; box-sizing: border-box; text-align: left; }
+  .ts-f { background: #f4f4f6; border-radius: 11px; padding: 8px 10px; font-size: 13px; font-weight: 700; margin: 5px 0; display: flex; justify-content: space-between; gap: 8px; }
+  .ts-f span { color: #888; font-weight: 600; }
+  .ts-row { display: flex; gap: 10px; align-items: center; }
+  .ts-row img { width: 68px; height: 44px; object-fit: contain; }
+  .ts-now { display: inline-block; background: #e7f8ee; color: #128a40; font-weight: 800; font-size: 12.5px; border-radius: 999px; padding: 4px 10px; margin-bottom: 6px; }
+  .ts-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ts-btns b { border-radius: 13px; padding: 11px; text-align: center; font-size: 14px; }
+  .ts-b1 { background: #ffc61a; } .ts-b2 { background: #25d366; color: #fff; }
+  .ts-chip { display: inline-block; background: #fff; border-radius: 14px; padding: 9px 12px; font-weight: 800; font-size: 13.5px; box-shadow: 0 4px 14px rgba(0,0,0,.08); margin: 3px; }
+  .ts-chip.on { background: #ffc61a; }
+  .ts-dest { display: flex; gap: 10px; width: 100%; }
+  .ts-dest div { flex: 1; background: #fff; border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.08); padding: 8px; font-weight: 800; font-size: 13px; }
+  .ts-dest img { width: 100%; height: 60px; object-fit: contain; }
+  .ts-big { font-size: 44px; line-height: 1; }
+  html.ts-lock, html.ts-lock body { overflow: hidden; }
+</style>
+
+<script>
+(function () {
+  var RU = {{ (lang == 'ru')|tojson }}, LG = {{ lang|tojson }};
+  function L(k, r) { return RU ? r : k; }
+  function img(n, c) { return '<img class="' + (c == null ? 'ts-pic' : c) + '" src="/static/' + n + '" alt="">'; }
+  function form(rows) { return '<div class="ts-mini">' + rows.map(function (r) {
+    return '<div class="ts-f">' + r[0] + ' <span>' + r[1] + '</span></div>'; }).join('') + '</div>'; }
+  var CALL = '<div class="ts-mini" style="padding:10px"><div class="ts-btns"><b class="ts-b1">📞 ' + L('Чалуу', 'Позвонить') + '</b><b class="ts-b2">WhatsApp</b></div></div>';
+  var LOGIN = { h: L('Кириңиз', 'Войдите'), p: L('Номериңизди Telegram же WhatsApp аркылуу бир жолу ырастайсыз. Башка эч нерсе суралбайт.', 'Подтвердите номер один раз через Telegram или WhatsApp. Больше ничего не нужно.'), x: img('p_n_help.webp?v=1') };
+
+  var S = {
+    drv: { who: L('Айдоочуга', 'Водителю'), ch: [
+      { n: L('Жарыя берүү', 'Подать объявление'), cta: ['➕ ' + L('Жарыя берүү', 'Подать объявление'), '/post?lang=' + LG], s: [
+        { h: L('Айдоочу жарыясын кантип бересиз', 'Как подать объявление водителя'), p: L('1 мүнөт. 5 кадамда көрсөтөбүз.', '1 минута. Покажем за 5 шагов.'), x: img('r_car.webp') },
+        LOGIN,
+        { h: L('Форманы толтуруңуз', 'Заполните форму'), p: L('Багыт, машина, бош орун, убакыт, баа.', 'Маршрут, машина, места, время, цена.'),
+          x: form([[L('Каяктан', 'Откуда'), L('Манас шаары', 'г. Манас')], [L('Каякка', 'Куда'), L('Бишкек', 'Бишкек')], [L('Машина', 'Машина'), 'Hyundai Grandeur'], [L('Бош орун', 'Мест'), '3'], [L('Баасы', 'Цена'), L('Келишим', 'Договорная')]]) },
+        { h: L('«Азыр жөнөйм»', '«Еду сейчас»'), p: L('Азыр чыксаңыз — жарыяңызда 3 саат жашыл белги турат, жүргүнчүлөр биринчи көрөт.', 'Если выезжаете сейчас — 3 часа на объявлении зелёная метка, пассажиры видят вас первым.'),
+          x: img('r_car.webp') + '<span class="ts-now" style="font-size:15px">⚡ ' + L('Азыр жөнөйт', 'Выезжает сейчас') + '</span>' },
+        { h: L('Жарыяңыз чыкты ✅', 'Объявление опубликовано ✅'), p: L('Сайтта жана Telegram каналда. «Жарыяларымдан» бош орунду, убакытты өзгөртөсүз, машина толсо — өчүрөсүз.', 'На сайте и в Telegram-канале. В «Мои объявления» меняйте места и время, а когда машина полная — удалите.'), x: img('p_n_trips.webp?v=1') }
+      ] },
+      { n: L('Жүргүнчү издөө', 'Найти пассажиров'), cta: ['🧳 ' + L('Жүргүнчү издөө', 'Найти пассажиров'), '/?role=passenger&lang=' + LG], s: [
+        { h: L('Жүргүнчүлөрдү кантип табасыз', 'Как найти пассажиров'), p: L('4 кадам.', '4 шага.'), x: img('r_bag.webp') },
+        { h: L('«Жүргүнчүлөр» бөлүмүн ачыңыз', 'Откройте раздел «Пассажиры»'), p: L('Башкы беттин жогору жагында которгуч бар — «Жүргүнчүлөрдү» тандаңыз.', 'Вверху главной страницы есть переключатель — выберите «Пассажиры».'),
+          x: '<div><span class="ts-chip">🚕 ' + L('Айдоочулар', 'Водители') + '</span><span class="ts-chip on">🧳 ' + L('Жүргүнчүлөр', 'Пассажиры') + '</span></div>' },
+        { h: L('Жүргүнчүнү тандап, чалыңыз', 'Выберите и позвоните'), p: L('Канча киши, жүгү барбы, качан чыгат — баары жазылган.', 'Сколько человек, есть ли багаж, когда выезд — всё указано.'),
+          x: '<div class="ts-mini"><span class="ts-now">⚡ ' + L('Азыр жөнөйт', 'Выезжает сейчас') + '</span><div class="ts-row">' + img('r_bag.webp', '') + '<div><b>' + L('Айгерим · 2 киши', 'Айгерим · 2 чел.') + '</b><br><small>🧳 ' + L('Жүгү бар · Бүгүн', 'С багажом · Сегодня') + '</small></div></div><div style="margin-top:6px;font-weight:800">' + L('Бишкек → Манас шаары', 'Бишкек → г. Манас') + '</div></div>' + CALL },
+        { h: L('Кабар алыңыз 🔔', 'Получайте уведомления 🔔'), p: L('Багытыңызды тандап коюңуз — жаңы жүргүнчү чыкса, телефонуңузга кабар келет.', 'Выберите маршрут — когда появится новый пассажир, придёт уведомление.'), x: img('p_ti_bell.webp?v=1') }
+      ] }
+    ] },
+    pax: { who: L('Жүргүнчүгө', 'Пассажиру'), ch: [
+      { n: L('Жарыя берүү', 'Подать объявление'), cta: ['➕ ' + L('Жарыя берүү', 'Подать объявление'), '/post?role=passenger&lang=' + LG], s: [
+        { h: L('Жүргүнчү жарыясын кантип бересиз', 'Как подать объявление пассажира'), p: L('Жарыя берсеңиз — айдоочулар өздөрү чалышат. 4 кадам.', 'Подайте объявление — водители позвонят сами. 4 шага.'), x: img('r_bag.webp') },
+        LOGIN,
+        { h: L('Форманы толтуруңуз', 'Заполните форму'), p: L('Каяктан, каякка, канча киши, жүгүңүз барбы, качан.', 'Откуда, куда, сколько человек, есть ли багаж, когда.'),
+          x: form([[L('Каяктан', 'Откуда'), L('Манас шаары', 'г. Манас')], [L('Каякка', 'Куда'), 'Бишкек'], [L('Канча киши', 'Человек'), '2'], [L('Жүгүм бар', 'Багаж'), '🧳 ' + L('Ооба', 'Да')], [L('Качан', 'Когда'), '⚡ ' + L('Азыр', 'Сейчас')]]) },
+        { h: L('Айдоочулар чалышат 📞', 'Водители позвонят 📞'), p: L('Номериңиз «Чалуу» басканда гана ачылат. Айдоочу табылса — «Жарыяларымдан» өчүрүп коюңуз.', 'Номер виден только по кнопке «Позвонить». Нашли водителя — удалите объявление в «Мои объявления».'), x: '<div class="ts-big">📞</div>' + CALL }
+      ] },
+      { n: L('Айдоочу издөө', 'Найти водителя'), cta: ['🔍 ' + L('Айдоочу издөө', 'Найти водителя'), '/?lang=' + LG], s: [
+        { h: L('Айдоочуну кантип табасыз', 'Как найти водителя'), p: L('Бишкек ↔ бардык региондор. 5 кадам.', 'Бишкек ↔ все регионы. 5 шагов.'), x: img('r_car.webp') },
+        { h: L('Багытты тандаңыз', 'Выберите направление'), p: L('Бишкекке барасызбы же Бишкектен кайтасызбы? Андан кийин облус жана район.', 'В Бишкек или из Бишкека? Затем область и район.'),
+          x: '<div class="ts-dest"><div>' + img('p_ti_in.webp?v=1', '') + L('Бишкекке бараткандар', 'Едут в Бишкек') + '</div><div>' + img('p_ti_out.webp?v=1', '') + L('Бишкектен кайткандар', 'Едут из Бишкека') + '</div></div>' },
+        { h: L('Айдоочуну тандаңыз', 'Выберите водителя'), p: L('Машина, бош орун, убакыт, баа. «⚡ Азыр жөнөйт» — азыр жолго чыгып жатат.', 'Машина, места, время, цена. «⚡ Выезжает сейчас» — уже в пути.'),
+          x: '<div class="ts-mini"><span class="ts-now">⚡ ' + L('Азыр жөнөйт', 'Выезжает сейчас') + '</span><div class="ts-row">' + img('r_car.webp', '') + '<div><b>Hyundai Grandeur</b><br><small>' + L('3 бош орун · Келишим', '3 места · Договорная') + '</small></div></div><div style="margin-top:6px;font-weight:800">' + L('Манас шаары → Бишкек', 'г. Манас → Бишкек') + '</div></div>' },
+        { h: L('Түз чалыңыз', 'Звоните напрямую'), p: L('Ортомчу жок, комиссия жок. Айдоочу менен өзүңүз сүйлөшөсүз.', 'Без посредников и комиссии. Договариваетесь с водителем сами.'), x: img('p_c_shield.webp?v=1') + CALL },
+        { h: L('Кабар алыңыз 🔔', 'Получайте уведомления 🔔'), p: L('Багытты тандап коюңуз — жаңы айдоочу чыкса, телефонуңузга кабар келет.', 'Выберите маршрут — когда появится новый водитель, придёт уведомление.'), x: img('p_ti_bell.webp?v=1') }
+      ] }
+    ] }
+  };
+
+  var st = document.getElementById('tsSt'); if (!st) return;
+  var bars = document.getElementById('tsBars'), body = document.getElementById('tsBody'),
+      chs = document.getElementById('tsChs'), cta = document.getElementById('tsCta');
+  var cur = null, flat = [], i = 0, tm = null, t0 = 0, DUR = 6000;
+  function seen(k, v) { try { if (v) localStorage.setItem('ts_seen_' + k, '1'); return localStorage.getItem('ts_seen_' + k) === '1'; } catch (e) { return false; } }
+  document.querySelectorAll('.ts-ring').forEach(function (b) { if (seen(b.dataset.ts)) b.classList.add('seen'); });
+
+  function open(k) {
+    cur = S[k]; flat = [];
+    cur.ch.forEach(function (c, ci) { c.s.forEach(function (s, si) { flat.push({ s: s, ci: ci, last: si === c.s.length - 1 }); }); });
+    document.getElementById('tsWho').textContent = 'Такси ТАП! · ' + cur.who;
+    bars.innerHTML = flat.map(function () { return '<div><i></i></div>'; }).join('');
+    chs.innerHTML = cur.ch.map(function (c, ci) { return '<button type="button" data-ci="' + ci + '">' + (ci + 1) + '. ' + c.n + '</button>'; }).join('');
+    chs.querySelectorAll('button').forEach(function (b) { b.onclick = function () {
+      var ci = +b.dataset.ci; for (var j = 0; j < flat.length; j++) if (flat[j].ci === ci) { i = j; break; } show(); }; });
+    seen(k, true);
+    var r = document.querySelector('.ts-ring[data-ts="' + k + '"]'); if (r) r.classList.add('seen');
+    i = 0; st.hidden = false; document.documentElement.classList.add('ts-lock'); show();
+  }
+  function show() {
+    var f = flat[i], c = cur.ch[f.ci];
+    body.innerHTML = '<h2>' + f.s.h + '</h2>' + f.s.x + '<p>' + f.s.p + '</p>';
+    document.getElementById('tsNum').innerHTML = '<b>' + (i + 1) + '</b>/' + flat.length;
+    chs.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', +b.dataset.ci === f.ci); });
+    cta.hidden = !f.last; if (f.last) { cta.textContent = c.cta[0]; cta.href = c.cta[1]; }
+    var b = bars.querySelectorAll('i');
+    b.forEach(function (e, j) { e.style.width = j < i ? '100%' : '0'; });
+    t0 = Date.now(); clearInterval(tm);
+    tm = setInterval(function () {
+      var p = Math.min(1, (Date.now() - t0) / DUR); b[i].style.width = (p * 100) + '%';
+      if (p >= 1) { if (i < flat.length - 1) { i++; show(); } else clearInterval(tm); }
+    }, 60);
+  }
+  function close() { clearInterval(tm); st.hidden = true; document.documentElement.classList.remove('ts-lock'); }
+  document.querySelectorAll('.ts-ring').forEach(function (b) { b.addEventListener('click', function () { open(b.dataset.ts); }); });
+  document.getElementById('tsR').onclick = function () { if (i < flat.length - 1) { i++; show(); } else close(); };
+  document.getElementById('tsL').onclick = function () { if (i > 0) { i--; show(); } };
+  document.getElementById('tsX').onclick = close;
+  document.addEventListener('keydown', function (e) {
+    if (st.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') document.getElementById('tsR').click();
+    if (e.key === 'ArrowLeft') document.getElementById('tsL').click();
+  });
+})();
+</script>

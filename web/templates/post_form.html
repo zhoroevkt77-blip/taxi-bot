@@ -557,6 +557,13 @@
     });
   });
 
+  /* v270: ?role=passenger — жүргүнчү тандалып ачылат */
+  try {
+    if (new URLSearchParams(location.search).get("role") === "passenger") {
+      var _rb = document.querySelector('.role[data-role="passenger"]'); if (_rb) _rb.click();
+    }
+  } catch (e) {}
+
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
 
   /* ---- v161: жүктү колу менен жазуу ----
