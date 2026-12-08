@@ -22,6 +22,22 @@
                 letter-spacing: -.6px; text-align: center; }
   .mx-prof .ph { font-weight: 800; font-size: 16px; color: #33333a; }
 
+  /* v261: камера/галерея менюсу */
+  .mx-sheet { position: fixed; inset: 0; z-index: 2000; }
+  .mx-sheet[hidden] { display: none; }
+  .mx-sh-bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+  .mx-sh-box { position: absolute; left: 0; right: 0; bottom: 0; background: #fff;
+    border-radius: 22px 22px 0 0; padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 30px rgba(0,0,0,.18); animation: mxUp .18s ease-out; }
+  @keyframes mxUp { from { transform: translateY(100%); } to { transform: none; } }
+  .mx-sh-t { font-size: 17px; font-weight: 900; text-align: center; margin: 0 0 14px; color: #16161a; }
+  .mx-sh-b { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; cursor: pointer;
+    background: #f4f4f6; border-radius: 16px; padding: 15px 16px; margin: 0 0 10px;
+    font: inherit; font-size: 16px; font-weight: 800; color: #16161a; text-align: left; }
+  .mx-sh-b span { font-size: 24px; }
+  .mx-sh-b:active { transform: scale(.98); background: #ffe58a; }
+  .mx-sh-c { width: 100%; border: 0; background: none; font: inherit; font-size: 15px;
+    font-weight: 700; color: #6b6b75; padding: 10px; cursor: pointer; }
   .mx-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
               margin-bottom: 14px; }
   .mx-tile { background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
@@ -129,6 +145,16 @@
       <span class="mx-spin" aria-hidden="true"></span>
     </div>
     <input type="file" id="meAvaIn" accept="image/*" hidden>
+    {# v261: камера же галерея #}
+    <div class="mx-sheet" id="meSheet" hidden>
+      <div class="mx-sh-bg" data-x="1"></div>
+      <div class="mx-sh-box" role="dialog" aria-label="{{ t('Сүрөт коюу', 'Поставить фото') }}">
+        <div class="mx-sh-t">{{ t('Сүрөт коюу', 'Поставить фото') }}</div>
+        <button type="button" class="mx-sh-b" id="meCam"><span>📷</span>{{ t('Камера менен тартуу', 'Сделать фото') }}</button>
+        <button type="button" class="mx-sh-b" id="meGal"><span>🖼</span>{{ t('Галереядан тандоо', 'Выбрать из галереи') }}</button>
+        <button type="button" class="mx-sh-c" data-x="1">{{ t('Жокко чыгаруу', 'Отмена') }}</button>
+      </div>
+    </div>
     <h2>{{ _nm or t('Колдонуучу', 'Пользователь') }}<button type="button" class="mx-pen" id="meEditBtn"
         aria-label="{{ t('Атты алмаштыруу', 'Изменить имя') }}">✏️</button></h2>
     {% if _p %}
@@ -315,7 +341,20 @@
       box.classList.remove("busy"); say(T_BAD);
     }).catch(function () { box.classList.remove("busy"); say(T_NET); });
   }
-  function pick() { inp.value = ""; inp.click(); }
+  /* v261: адегенде меню — камера же галерея */
+  var sh = document.getElementById("meSheet");
+  function open(cam) {
+    if (sh) sh.hidden = true;
+    inp.value = "";
+    if (cam) inp.setAttribute("capture", "user"); else inp.removeAttribute("capture");
+    inp.click();
+  }
+  function pick() { if (sh) sh.hidden = false; else open(false); }
+  if (sh) {
+    document.getElementById("meCam").addEventListener("click", function () { open(true); });
+    document.getElementById("meGal").addEventListener("click", function () { open(false); });
+    sh.addEventListener("click", function (e) { if (e.target.getAttribute("data-x")) sh.hidden = true; });
+  }
   box.addEventListener("click", pick);
   box.addEventListener("keydown", function (e) {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
