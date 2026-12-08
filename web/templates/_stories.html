@@ -139,7 +139,7 @@
   function open(k) {
     cur = S[k]; flat = [];
     cur.ch.forEach(function (c, ci) { c.s.forEach(function (s, si) { flat.push({ s: s, ci: ci, last: si === c.s.length - 1 }); }); });
-    document.getElementById('tsWho').textContent = 'Такси ТАП! · ' + cur.who;
+    document.getElementById('tsWho').textContent = 'Такси ТАП! Регион · ' + cur.who;
     bars.innerHTML = flat.map(function () { return '<div><i></i></div>'; }).join('');
     chs.innerHTML = cur.ch.map(function (c, ci) { return '<button type="button" data-ci="' + ci + '">' + (ci + 1) + '. ' + c.n + '</button>'; }).join('');
     chs.querySelectorAll('button').forEach(function (b) { b.onclick = function () {
