@@ -52,10 +52,10 @@
     🔐 {{ t('Кирүү — номерди ырастоо', 'Вход — подтвердить номер') }}</a>
 {% endif %}
 
-<div class="payrole">🚗 {{ t('Айдоочуга', 'Водителю') }}</div>
+<div class="payrole"><img class="si" src="/static/r_car.webp" alt="">{{ t('Айдоочуга', 'Водителю') }}</div>
 
 <div class="payopt">
-  <div class="nm">💳 {{ t('Жарыя берүү укугу', 'Право размещать объявления') }}</div>
+  <div class="nm"><img class="si" src="/static/p_c_card.webp?v=1" alt="">{{ t('Жарыя берүү укугу', 'Право размещать объявления') }}</div>
   <div class="am">{{ pay_amount }}</div>
   <div class="ds">{{ t('Мөөнөт ачылат — чектөөсүз жарыя бересиз.',
                        'Откроется доступ — объявления без ограничений.') }}</div>
@@ -65,7 +65,7 @@
 </div>
 
 <div class="payopt">
-  <div class="nm">⭐ {{ t('VIP айдоочу', 'VIP-водитель') }}</div>
+  <div class="nm"><img class="si" src="/static/p_ic_star.webp?v=1" alt="">{{ t('VIP айдоочу', 'VIP-водитель') }}</div>
   <div class="am">{{ vip_price }}</div>
   <div class="ds">{{ t('Жарыяңыз издөө тизмесинин эң үстүндө турат.',
                        'Ваше объявление в самом верху списка.') }}</div>
@@ -74,10 +74,10 @@
   <div class="paybox" id="box-vip"></div>
 </div>
 
-<div class="payrole">🧳 {{ t('Жүргүнчүгө', 'Пассажиру') }}</div>
+<div class="payrole"><img class="si" src="/static/r_bag.webp" alt="">{{ t('Жүргүнчүгө', 'Пассажиру') }}</div>
 
 <div class="payopt">
-  <div class="nm">💳 {{ t('Бир жарыя', 'Одно объявление') }}</div>
+  <div class="nm"><img class="si" src="/static/p_c_card.webp?v=1" alt="">{{ t('Бир жарыя', 'Одно объявление') }}</div>
   <div class="am">{{ post_price }}</div>
   <div class="ds">{{ t('Акысыз жарыяңыз бүтсө, ушул аркылуу улантасыз.',
                        'Когда бесплатные закончатся, продолжить можно так.') }}</div>

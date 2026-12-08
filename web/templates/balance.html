@@ -28,14 +28,14 @@
 {% if free_mode %}
 
   <div class="bal ok">
-    <div class="h">🎁 {{ t('Азыркы абал', 'Текущий статус') }}</div>
+    <div class="h"><img class="si" src="/static/p_c_gift.webp?v=1" alt="">{{ t('Азыркы абал', 'Текущий статус') }}</div>
     <div class="v">{{ t('Баары акысыз', 'Всё бесплатно') }}</div>
     <div class="s">{{ t('Жарыя берүү азырынча толук акысыз — айдоочуга да, жүргүнчүгө да. Чектөө жок, төлөөнүн кереги жок.',
                         'Публикация объявлений пока полностью бесплатна — и водителю, и пассажиру. Без ограничений, платить не нужно.') }}</div>
   </div>
 
   <div class="bal">
-    <div class="h">👥 {{ t('Чакырган досторуңуз', 'Приглашено друзей') }}</div>
+    <div class="h"><img class="si" src="/static/p_user.webp?v=1" alt="">{{ t('Чакырган досторуңуз', 'Приглашено друзей') }}</div>
     {# v138 #}
     <div class="v">{% if refs >= invite_goal %}{{ refs }} ✅{% else %}{{ refs }} / {{ invite_goal }}{% endif %}</div>
     <div class="prog"><i style="width:{{ (100 if refs >= invite_goal else (refs * 100 // invite_goal)) }}%"></i></div>
@@ -49,7 +49,7 @@
   </div>
 
   <div class="bal">
-    <div class="h">📱 {{ t('Ырасталган номер', 'Подтверждённый номер') }}</div>
+    <div class="h"><img class="si" src="/static/p_ic_check.webp?v=1" alt="">{{ t('Ырасталган номер', 'Подтверждённый номер') }}</div>
     <div class="v">{{ phone or t('жок', 'нет') }}</div>
   </div>
 
@@ -60,7 +60,7 @@
 {% else %}
 
   <div class="bal {{ 'ok' if access_ok else 'off' }}">
-    <div class="h">🚗 {{ t('Айдоочу катары', 'Как водитель') }}</div>
+    <div class="h"><img class="si" src="/static/r_car.webp" alt="">{{ t('Айдоочу катары', 'Как водитель') }}</div>
     {% if access_ok %}
       <div class="v">{{ t('Ачык', 'Открыто') }} · {{ access_left }}</div>
       <div class="s">{{ t('Чектөөсүз жарыя бере аласыз.',
@@ -73,7 +73,7 @@
   </div>
 
   <div class="bal {{ 'ok' if vip_ok else '' }}">
-    <div class="h">⭐ VIP</div>
+    <div class="h"><img class="si" src="/static/p_ic_star.webp?v=1" alt="">VIP</div>
     {% if vip_ok %}
       <div class="v">{{ t('Активдүү', 'Активен') }} · {{ vip_left }}</div>
       <div class="s">{{ t('Жарыяңыз тизменин эң үстүндө турат.',
@@ -86,21 +86,21 @@
   </div>
 
   <div class="bal">
-    <div class="h">🧳 {{ t('Жүргүнчү катары', 'Как пассажир') }}</div>
+    <div class="h"><img class="si" src="/static/r_bag.webp" alt="">{{ t('Жүргүнчү катары', 'Как пассажир') }}</div>
     <div class="v">{{ t('Акысыз жарыя', 'Бесплатных объявлений') }}: {{ free_posts }}</div>
     <div class="s">{{ t('Бүтсө, бир жарыяны төлөп же дос чакырып аласыз.',
                         'Когда закончатся — оплатите одно или пригласите друга.') }}</div>
   </div>
 
   <div class="bal">
-    <div class="h">👥 {{ t('Чакырган досторуңуз', 'Приглашено друзей') }}</div>
+    <div class="h"><img class="si" src="/static/p_user.webp?v=1" alt="">{{ t('Чакырган досторуңуз', 'Приглашено друзей') }}</div>
     <div class="v">{{ refs }}</div>
     <div class="s">{{ t('Дос чакыруу шилтемеңиз: «🎁 Досторду чакыруу».',
                         'Ваша пригласительная ссылка: «🎁 Пригласить друзей».') }}</div>
   </div>
 
   <div class="bal">
-    <div class="h">📱 {{ t('Ырасталган номер', 'Подтверждённый номер') }}</div>
+    <div class="h"><img class="si" src="/static/p_ic_check.webp?v=1" alt="">{{ t('Ырасталган номер', 'Подтверждённый номер') }}</div>
     <div class="v">{{ phone or t('жок', 'нет') }}</div>
   </div>
 

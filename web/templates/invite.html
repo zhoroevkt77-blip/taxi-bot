@@ -41,7 +41,7 @@
 </div>
 
 <div class="ivc">
-  <div class="h">👥 {{ t('Чакырылды', 'Приглашено') }}</div>
+  <div class="h"><img class="si" src="/static/p_user.webp?v=1" alt="">{{ t('Чакырылды', 'Приглашено') }}</div>
   <div class="v">{% if refs >= invite_goal %}{{ refs }} ✅{% else %}{{ refs }} / {{ invite_goal }}{% endif %}</div>
   <div class="prog"><i style="width:{{ (100 if refs >= invite_goal else (refs * 100 // invite_goal)) }}%"></i></div>
   <div class="s">{% if refs >= invite_goal %}
@@ -54,7 +54,7 @@
 </div>
 
 <div class="ivc">
-  <div class="h">🔗 {{ t('Сиздин шилтемеңиз', 'Ваша ссылка') }}</div>
+  <div class="h"><img class="si" src="/static/p_ic_id.webp?v=1" alt="">{{ t('Сиздин шилтемеңиз', 'Ваша ссылка') }}</div>
   <div class="link" id="lnk">{{ ref_link }}</div>
   <button type="button" class="cbtn" id="copy">
     📋 {{ t('Шилтемени көчүрүү', 'Копировать ссылку') }}</button>
@@ -65,7 +65,7 @@
 </div>
 
 <div class="ivc">
-  <div class="h">💡 {{ t('Эмне үчүн керек', 'Зачем это нужно') }}</div>
+  <div class="h"><img class="si" src="/static/p_n_help.webp?v=1" alt="">{{ t('Эмне үчүн керек', 'Зачем это нужно') }}</div>
   <ul class="why" style="margin:8px 0 0 18px;padding:0;font-size:14px;color:#111">
     <li>{{ t('Айдоочу болсоңуз — жүргүнчүлөр көбөйөт, орундарыңыз тез толот.',
              'Если вы водитель — станет больше пассажиров, места заполнятся быстрее.') }}</li>
