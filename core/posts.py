@@ -15,7 +15,7 @@ from core.db import db
 POSTS_VERSION = "v2-views-photo"
 print(f"📦 core/posts.py жүктөлдү. Версия = {POSTS_VERSION}")
 
-POST_LIFETIME_HOURS = 24
+POST_LIFETIME_HOURS = 12   # v294
 
 
 def create_post(account_id, role, data):
@@ -147,7 +147,7 @@ def route_counts(role, to_bishkek=True):
 
 
 def cleanup_expired():
-    """24 сааттан ашкан жарыяларды өчүрөт. Өчкөн посттордун тизмесин кайтарат."""
+    """12 сааттан ашкан жарыяларды өчүрөт. Өчкөн посттордун тизмесин кайтарат."""
     limit = datetime.now() - timedelta(hours=POST_LIFETIME_HOURS)
     with db() as conn:
         cur = conn.cursor()

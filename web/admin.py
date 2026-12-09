@@ -34,7 +34,7 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
-POST_LIFETIME_HOURS = 24
+POST_LIFETIME_HOURS = 12   # v294
 
 
 # ============ КИРҮҮ ============
