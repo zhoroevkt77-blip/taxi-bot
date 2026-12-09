@@ -2754,6 +2754,20 @@ def privacy_page():
     return _with_lang(make_response(html))
 
 
+
+@app.route("/terms")
+def terms_page():
+    """v283: Колдонуучу келишими."""
+    lang = _lang()
+    try:
+        from core.texts import FAQ_TERMS
+        body = tr_render(FAQ_TERMS, lang)
+    except Exception as e:
+        print("[web] келишим тексти:", e)
+        body = ""
+    html = render_template("terms.html", body=body, **_base_ctx())
+    return _with_lang(make_response(html))
+
 _DEL_HITS = {}
 
 
