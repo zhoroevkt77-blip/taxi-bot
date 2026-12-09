@@ -436,7 +436,11 @@
     {% if r.now %}<span class="now-tag">⚡ {{ t('Азыр жөнөйт', 'Выезжают сейчас') }}{% if r.now > 1 %} · {{ r.now }}{% endif %}</span>{% endif %}{# v252 #}
     <span class="route-main">
       <span class="path">{{ r.from_city }}<span class="arrow">→</span>{{ r.to_city }}</span>
-      <span class="count num">{{ r.n }}</span>
+      {%- set _n = r.n|int %}{% set _a = _n % 10 %}{% set _b = _n % 100 %}{# v292 #}
+      {%- if lang == 'ru' %}{% set _f = 0 if (_a == 1 and _b != 11) else (1 if (_a in [2,3,4] and _b not in [12,13,14]) else 2) %}
+      {%- set _w = (['пассажир','пассажира','пассажиров'] if role == 'passenger' else ['водитель','водителя','водителей'])[_f] %}
+      {%- else %}{% set _w = 'жүргүнчү' if role == 'passenger' else 'айдоочу' %}{% endif %}
+      <span class="count num">{{ r.n }}<small class="cw">{{ _w }}</small></span>
     </span>
 
   </a>
