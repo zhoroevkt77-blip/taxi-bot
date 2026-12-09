@@ -1003,7 +1003,7 @@
     nb.innerHTML = drv ? NOW_TXT.driver : NOW_TXT.passenger;      /* v250: сүрөт менен */
     nb.classList.toggle("on", nowMode);
     document.getElementById("dateCol").classList.toggle("off", nowMode);
-    document.getElementById("goLive").hidden = !(drv && soon());
+    document.getElementById("goLive").hidden = !({{ "true" if map_on else "false" }} && drv && soon());   // v286
   }
   document.getElementById("nowBtn").addEventListener("click", function () {
     nowMode = !nowMode;
