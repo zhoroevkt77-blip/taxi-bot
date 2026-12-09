@@ -99,12 +99,8 @@ def day_hours():
         Апрель–сентябрь : 06:00 – 21:00
         Октябрь–март    : 07:00 – 19:00
     """
-    month = _local_now().month
-    if 4 <= month <= 9:
-        start, end = 6, 21
-    else:
-        start, end = 7, 19
-    return [f"{h:02d}:00" for h in range(start, end + 1)]
+    # v295: түнү-күндүзү — бардык 24 саат (00:00 … 23:00)
+    return [f"{h:02d}:00" for h in range(0, 24)]
 
 
 MONTHS_KY = ["январь", "февраль", "март", "апрель", "май", "июнь",
