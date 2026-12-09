@@ -930,11 +930,11 @@ def index():
             tc_opts.append((key, label, cnt(tc=key)))
 
     # Категориялардын саны — карточкалар да чыпкаларды эске алат
-    cat_counts = {k: cnt(cat=k)
+    cat_counts = {k: cnt(cat=k, obl="", city="")    # v288: облус тандалса да жалпы сан
                   for k in ("all", "to", "from", "local", "air")}
 
     # Облус чиптери — БАРДЫГЫ ар дайым көрүнөт, жарыясы жок болсо «0».
-    obl_counts = {name: cnt(obl=name) for name in ALL_OBLASTS
+    obl_counts = {name: cnt(obl=name, city="") for name in ALL_OBLASTS
                   if not name.startswith("Бишкек")}      # v269: Бишкек чипи жок
     oblasts = sorted(obl_counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
