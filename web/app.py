@@ -1491,8 +1491,13 @@ def route():
     cards = []
     if frm and to:
         try:
-            cards = [_card(p) for p in
-                     posts.search_posts(role, from_city=frm, to_city=to)]
+            _rows = posts.search_posts(role, from_city=frm, to_city=to)
+            _av = _ava_versions(r.get("account_id") for r in _rows)   # v290
+            cards = []
+            for _p in _rows:
+                _c = _card(_p)
+                _c["ava"] = _av.get(_p.get("account_id"), 0)
+                cards.append(_c)
         except Exception as e:
             print("[web] издөө катасы:", e)
     html = render_template("route.html", frm=frm, to=to, cards=cards,
@@ -1895,6 +1900,58 @@ def post_status(token):
 # Telegram шилтемеси ~1 саат жашайт, ошондуктан кештейбиз
 _PHOTO_CACHE = {}      # post_id -> (url, качан алынды)
 _PHOTO_TTL = 45 * 60   # 45 мүнөт
+
+
+def _ava_versions(account_ids):
+    """v290: {account_id: версия} — бир сурам менен, жарыя карточкалары үчүн."""
+    ids = sorted({a for a in account_ids if a})
+    if not ids:
+        return {}
+    try:
+        with db() as conn:
+            cur = conn.cursor()
+            _ava_table(cur)
+            conn.commit()
+            cur.execute("SELECT account_id, EXTRACT(EPOCH FROM updated_at)::BIGINT AS v "
+                        "FROM account_avatars WHERE account_id = ANY(%s)", (ids,))
+            return {r["account_id"]: int(r["v"] or 0) for r in cur.fetchall()}
+    except Exception as e:
+        print("[web] аватарлар:", e)
+        return {}
+
+
+@app.route("/pava/<int:post_id>")
+def post_author_ava(post_id):
+    """v290: Жарыя ээсинин профиль сүрөтү (жарыя активдүү болсо гана)."""
+    from flask import abort
+    try:
+        p = posts.get_post(post_id)
+    except Exception as e:
+        print("[web] жарыя аватары:", e)
+        p = None
+    if not p or not p.get("active") or not p.get("account_id"):
+        abort(404)
+    try:
+        with db() as conn:
+            cur = conn.cursor()
+            _ava_table(cur)
+            conn.commit()
+            cur.execute("SELECT mime, data FROM account_avatars "
+                        "WHERE account_id = %s", (p["account_id"],))
+            row = cur.fetchone()
+    except Exception as e:
+        print("[web] жарыя аватары:", e)
+        abort(404)
+    if not row or row["data"] is None:
+        abort(404)
+    raw = row["data"]
+    if isinstance(raw, memoryview):
+        raw = raw.tobytes()
+    resp = make_response(bytes(raw))
+    resp.headers["Content-Type"] = row["mime"] or "image/jpeg"
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    return resp
 
 
 @app.route("/photo/<int:post_id>")
@@ -2706,6 +2763,9 @@ def me_page():
 @app.errorhandler(Exception)
 def _oops(e):
     """Ката чыкса — логго толук жазабыз, колдонуучуга жөнөкөй бет."""
+    from werkzeug.exceptions import HTTPException
+    if isinstance(e, HTTPException) and e.code != 500:   # v290: 404 ж.б. өз кодун сактасын
+        return e
     print("=" * 60)
     print("[web] КАТА:", request.path)
     traceback.print_exc()

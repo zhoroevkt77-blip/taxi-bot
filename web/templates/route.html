@@ -113,11 +113,12 @@
 
       {# ---- Аты ---- #}
       <div class="row-line">
-        <svg class="k-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        {% if c.ava %}<img class="p-ava" src="/pava/{{ c.id }}?v={{ c.ava }}" alt="" loading="lazy" width="48" height="48">{# v290 #}
+        {% else %}<svg class="k-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="8" r="3.6"/>
           <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>
-        </svg>
+        </svg>{% endif %}
         <div class="rw">
           <span class="k">{{ t('Аты', 'Имя') }}</span>
           <span class="v big">{{ c.name }}</span>
