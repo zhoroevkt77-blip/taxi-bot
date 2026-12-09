@@ -715,6 +715,7 @@ def _base_ctx():
         "wa_bot_url": f"/wa?text=/start",
         "channel_url": CHANNEL_LINK,
         "me": _me,
+        "nav_ava": _ava_version_cached(_aid) if _aid else 0,   # v289
         # ---- v135: акысыз режим жана дос чакыруу ----
         "free_mode": FREE_MODE,
         "invite_goal": INVITE_GOAL,
@@ -2579,6 +2580,22 @@ def _ava_version(account_id):
         return 0
 
 
+# v289: менюдагы сүрөт үчүн кеш — ар бир бетте базага барбайбыз
+_AVA_CACHE = {}
+
+
+def _ava_version_cached(account_id):
+    if not account_id:
+        return 0
+    now = _time.time()
+    hit = _AVA_CACHE.get(account_id)
+    if hit and now - hit[1] < 300:
+        return hit[0]
+    v = _ava_version(account_id)
+    _AVA_CACHE[account_id] = (v, now)
+    return v
+
+
 @app.route("/me/photo", methods=["POST"])
 def me_photo_save():
     """📷 Сүрөт коюу же өчүрүү. JSON гана кабыл алынат —
@@ -2591,6 +2608,7 @@ def me_photo_save():
     if not isinstance(js, dict):
         return jsonify(ok=False, error="bad"), 400
     aid = me.get("account_id")
+    _AVA_CACHE.pop(aid, None)            # v289
     try:
         if js.get("delete"):
             with db() as conn:

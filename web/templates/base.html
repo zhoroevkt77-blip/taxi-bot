@@ -816,6 +816,9 @@
   .tab .i img.ni { width: 52px; height: 52px; display: block; object-fit: contain;
                    opacity: .78; transition: transform .16s, opacity .16s; }
   .tab.on .i img.ni { opacity: 1; transform: scale(1.1); }
+  /* v289: Кабинетте өз сүрөтү — тегерек, сары алкак */
+  .tab .i img.ni.ava { width: 46px; height: 46px; margin: 3px; border-radius: 50%;
+                       object-fit: cover; opacity: 1; box-shadow: 0 0 0 3px #FFD400; }
   /* Telegram каналы — өз фирмалык көгү менен */
   .tab .i svg.tg-mark { color: var(--tg); }
   .tab.on { color: var(--black); font-weight: 800; }
@@ -1040,7 +1043,7 @@
   </a>
 
   <a class="tab {{ 'on' if request.path == '/me' else '' }}" href="/me?lang={{ lang }}">
-    <span class="i"><img class="ni" src="/static/p_user.webp?v=1" alt="" width="30" height="30"></span>{{ t('Кабинет', 'Кабинет') }}
+    <span class="i">{% if nav_ava %}<img class="ni ava" src="/me/photo?v={{ nav_ava }}" alt="" width="30" height="30">{% else %}<img class="ni" src="/static/p_user.webp?v=1" alt="" width="30" height="30">{% endif %}</span>{{ t('Кабинет', 'Кабинет') }}
   </a>
 
 <!--NAV4-->
